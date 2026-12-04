@@ -68,26 +68,29 @@ namespace Positron.Client.Room.Models
 
         public void ClearWorld()
         {
-            foreach (KeyValuePair<uint, PositronNetworkIdentity> obj in _currentGameObjectsOnScene)
+            if (Application.isPlaying)
             {
-                if (obj.Value == null || obj.Value.gameObject == null)
+                foreach (KeyValuePair<uint, PositronNetworkIdentity> obj in _currentGameObjectsOnScene)
                 {
-                    Debug.LogError($"Unexpected not critical error -> obj with id: {obj.Key} is null (Remote replicated instance)");
-                    continue;
+                    if (obj.Value == null || obj.Value.gameObject == null)
+                    {
+                        Debug.LogError($"Unexpected not critical error -> obj with id: {obj.Key} is null (Remote replicated instance)");
+                        continue;
+                    }
+
+                    GameObject.Destroy(obj.Value.gameObject);
                 }
 
-                GameObject.Destroy(obj.Value.gameObject);
-            }
-
-            foreach (KeyValuePair<ushort, PositronNetworkIdentity> obj in _localCreationMapping)
-            {
-                if (obj.Value == null || obj.Value.gameObject == null)
+                foreach (KeyValuePair<ushort, PositronNetworkIdentity> obj in _localCreationMapping)
                 {
-                    Debug.LogError($"Unexpected not critical error -> obj with id: {obj.Key} is null (Local instance)");
-                    continue;
-                }
+                    if (obj.Value == null || obj.Value.gameObject == null)
+                    {
+                        Debug.LogError($"Unexpected not critical error -> obj with id: {obj.Key} is null (Local instance)");
+                        continue;
+                    }
 
-                GameObject.Destroy(obj.Value.gameObject);
+                    GameObject.Destroy(obj.Value.gameObject);
+                }
             }
             
             _localCreationMapping.Clear();  
