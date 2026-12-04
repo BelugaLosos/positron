@@ -1,5 +1,6 @@
 using System;
 using System.Buffers;
+using UnityEngine;
 
 namespace Positron.Utility
 {
@@ -31,7 +32,13 @@ namespace Positron.Utility
 
         public void Dispose()
         {
-            ArrayPool<T>.Shared.Return(_array);
+            if (Disposed)
+            {
+                Debug.LogError("Positron critical error -> unable to dispose PolledDynamicArraySegment twice");
+                return;
+            }
+
+            ArrayPool<T>.Shared.Return(_array, clearArray: true);
             Disposed = true;
         }
 
@@ -53,6 +60,11 @@ namespace Positron.Utility
             if (Disposed)
             {
                 throw new ObjectDisposedException($"Can`t use {GetType().Name} T<{typeof(T)}> after disposing it ");
+            }
+
+            if (indexAt >= _count)
+            {
+                throw new IndexOutOfRangeException($"Unable to access (remove) data outside of len {_count}");
             }
 
             _count--;
@@ -87,7 +99,7 @@ namespace Positron.Utility
             {
                 T[] biggerArray = ArrayPool<T>.Shared.Rent(_count + 64);
                 Array.Copy(_array, biggerArray, _count);
-                ArrayPool<T>.Shared.Return(_array);
+                ArrayPool<T>.Shared.Return(_array, clearArray: true);
                 _array = biggerArray;
             }
         }
