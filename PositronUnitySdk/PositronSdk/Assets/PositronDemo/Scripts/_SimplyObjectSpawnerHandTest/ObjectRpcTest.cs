@@ -28,6 +28,7 @@ namespace Positron.Extras.HandTests
         private void Dellayed()
         {
             SendRPC_BarAwaken2(Random.Range(1, 100));
+            SendRPC_BarAwaken(" BA3 ", Random.Range(1, 100));
         }
 
         public void OnNetworkDestroy()
@@ -96,6 +97,12 @@ namespace Positron.Extras.HandTests
         private void BarAwaken2(int rv)
         {
             _txt.text += " BA2 " + rv.ToString();
+        }
+
+        [Rpc(RpcTargets.RPC_ALL)]
+        private void BarAwaken(string s, int rv)
+        {
+            _txt.text += s + rv.ToString();
         }
     }
 }
