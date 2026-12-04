@@ -137,7 +137,7 @@ namespace Positron.Client.Room.Models
                 return;
             }
 
-            if (!managedValue.IsFullyInited || managedValue == null)
+            if (managedValue == null || !managedValue.IsFullyInited)
             {
                 _valueIdToValuesInterfaceMapping.Remove(value.FlatArrayIdDescriptor);
                 Debug.LogError($"internal critical error -> can`t mod value (FAIDD: {value.FlatArrayIdDescriptor}) that is not fully inited or null!");
