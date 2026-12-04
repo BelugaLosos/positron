@@ -1,11 +1,13 @@
 using System;
 using System.Buffers;
-using UnityEngine;
+using System.Runtime.CompilerServices;
 
 namespace Positron.Utility
 {
     public sealed class PooledDynamicArraySegment<T> : IDisposable
     {
+        private readonly bool _shallClearBuffer;
+
         private T[] _array;
         private int _count;
 
@@ -15,12 +17,14 @@ namespace Positron.Utility
         public T this[int index]
         {
             get 
-            { 
+            {
+                CheckOrThrowForIndexer(index);
                 return _array[index];
             }
 
             set 
             {
+                CheckOrThrowForIndexer(index);
                 _array[index] = value;
             }
         }
@@ -28,27 +32,23 @@ namespace Positron.Utility
         public PooledDynamicArraySegment(int capacity = 64)
         {
             _array = ArrayPool<T>.Shared.Rent(capacity);
+            _shallClearBuffer = RuntimeHelpers.IsReferenceOrContainsReferences<T>();
         }
 
         public void Dispose()
         {
             if (Disposed)
             {
-                Debug.LogError("Positron critical error -> unable to dispose PolledDynamicArraySegment twice");
                 return;
             }
 
-            ArrayPool<T>.Shared.Return(_array, clearArray: true);
+            ArrayPool<T>.Shared.Return(_array, clearArray: _shallClearBuffer);
             Disposed = true;
         }
 
         public void Add(T item)
         {
-            if (Disposed)
-            {
-                throw new ObjectDisposedException($"Can`t use {GetType().Name} T<{typeof(T)}> after disposing it ");
-            }
-
+            CheckOrThrowForDispose();
             CheckAndResize();
 
             _array[_count] = item;
@@ -57,15 +57,8 @@ namespace Positron.Utility
 
         public void RemoveAndDisorder(int indexAt)
         {
-            if (Disposed)
-            {
-                throw new ObjectDisposedException($"Can`t use {GetType().Name} T<{typeof(T)}> after disposing it ");
-            }
-
-            if (indexAt >= _count)
-            {
-                throw new IndexOutOfRangeException($"Unable to access (remove) data outside of len {_count}");
-            }
+            CheckOrThrowForDispose();
+            CheckOrThrowForIndexer(indexAt);
 
             _count--;
             _array[indexAt] = _array[_count];
@@ -74,10 +67,7 @@ namespace Positron.Utility
 
         public void Clear()
         {
-            if (Disposed)
-            {
-                throw new ObjectDisposedException($"Can`t use {GetType().Name} T<{typeof(T)}> after disposing it ");
-            }
+            CheckOrThrowForDispose();
 
             _array.AsSpan(0, _count).Clear();
             _count = 0;
@@ -85,10 +75,7 @@ namespace Positron.Utility
 
         public ArraySegment<T> ToArray() 
         {
-            if (Disposed)
-            {
-                throw new ObjectDisposedException($"Can`t use {GetType().Name} T<{typeof(T)}> after disposing it ");
-            }
+            CheckOrThrowForDispose();
 
             return new ArraySegment<T>(_array, 0, _count);
         }
@@ -99,8 +86,28 @@ namespace Positron.Utility
             {
                 T[] biggerArray = ArrayPool<T>.Shared.Rent(_count + 64);
                 Array.Copy(_array, biggerArray, _count);
-                ArrayPool<T>.Shared.Return(_array, clearArray: true);
+                ArrayPool<T>.Shared.Return(_array, clearArray: _shallClearBuffer);
                 _array = biggerArray;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void CheckOrThrowForDispose()
+        {
+            if (Disposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void CheckOrThrowForIndexer(int index)
+        {
+            CheckOrThrowForDispose();
+
+            if (index >= _count || index < 0)
+            {
+                throw new IndexOutOfRangeException(nameof(index));
             }
         }
     }
