@@ -21,8 +21,6 @@ namespace Positron.Client.Handlers
             _reader = new(_client.Serializer);
         }
 
-        public void Dispose() { }
-
         public void Handle(ReadOnlyMemory<byte> packet)
         { 
             _reader.AllocFrom(packet);

@@ -3,7 +3,7 @@ using System;
 
 namespace Positron.Client.Interfaces
 {
-    public interface IPositronHandler : IDisposable
+    public interface IPositronHandler
     {
         EventTypes MessageType { get; }
         void Init(IPositronClient client);

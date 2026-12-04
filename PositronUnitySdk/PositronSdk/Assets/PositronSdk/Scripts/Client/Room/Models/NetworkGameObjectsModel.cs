@@ -411,9 +411,14 @@ namespace Positron.Client.Room.Models
             {
                 if (_currentGameObjectsOnScene.TryGetValue(transform.ObjectId, out PositronNetworkIdentity networkObject))
                 {
+                    if (networkObject == null)
+                    {
+                        continue;
+                    }
+
                     bool hasTransformSyncer = networkObject.TryGetSyncer(out PositronTransformSync syncer);
 
-                    if (networkObject == null || !hasTransformSyncer || networkObject.IsMine)
+                    if (!hasTransformSyncer || networkObject.IsMine)
                     {
                         continue;
                     }
@@ -461,6 +466,11 @@ namespace Positron.Client.Room.Models
 
             if (_currentGameObjectsOnScene.TryGetValue(objectId, out PositronNetworkIdentity obj1))
             {
+                if (obj1 == null)
+                {
+                    return null;
+                }
+
                 return obj1.GetSubObject(subObjectId);
             }
 

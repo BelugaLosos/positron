@@ -11,7 +11,6 @@ namespace Positron.Client.Handlers
         public event Action leaveConfirmed;
 
         public void Init(IPositronClient client) { }
-        public void Dispose() { }
 
         public void Handle(ReadOnlyMemory<byte> packet)
         {

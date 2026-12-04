@@ -25,5 +25,11 @@ namespace Positron.Boot
 
             _booted = true;
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOnReload()
+        {
+            _booted = false;
+        }
     }
 }

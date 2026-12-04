@@ -80,13 +80,14 @@ namespace Positron.Client.Room
 
         public void Dispose()
         {
-            if (!InRoom)
+            if (InRoom)
             {
-                return;
+                Leave();
             }
-
-            Leave();
+            
             UnsubCompleteJoin();
+
+            _ctx?.Dispose();
 
             _clock.Dispose();
             _gameObjectsModel.Dispose();

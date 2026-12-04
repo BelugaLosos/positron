@@ -44,7 +44,7 @@ namespace Positron
         {
             if (_monoHook != null)
             {
-                GameObject.DestroyImmediate(_monoHook);
+                GameObject.DestroyImmediate(_monoHook.gameObject);
             }
 
             if (_pingModel != null) 
@@ -173,7 +173,6 @@ namespace Positron
 
             Debug.Log("Disconnecting...");
             _client.Disconnect();
-            _client.Dispose();
             _pending = true;
         }
 
@@ -221,6 +220,8 @@ namespace Positron
             _connected = true;
             _pending = false;
 
+            _pingModel.TryStart();
+
             connected?.Invoke();
         }
 
@@ -230,7 +231,12 @@ namespace Positron
             _connected = false;
             _pending = false;
 
-            _pingModel.Dispose();
+            _pingModel.TryStop();
+
+            if (_world != null && _world.InRoom)
+            {
+                _world.Leave();
+            }
 
             disconnected?.Invoke();
         }

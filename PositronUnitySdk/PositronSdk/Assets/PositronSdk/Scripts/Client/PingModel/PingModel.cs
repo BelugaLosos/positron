@@ -12,6 +12,7 @@ namespace Positron.Client.Ping
         private IPositronClient _client;
         private double _pingTime;
         private double _pongTime;
+        private bool _isNowWorking;
 
         private CancellationTokenSource _ctx;
 
@@ -22,9 +23,40 @@ namespace Positron.Client.Ping
         public void Init(IPositronClient client)
         {
             _client = client;
+            TryStart();
+        }
+
+        public void TryStart()
+        {
+            if (_isNowWorking)
+            {
+                return;
+            }
+
             _ctx = new();
 
             EstimationLoop().Forget();
+        
+            _isNowWorking = true;
+        }
+
+        public void TryStop()
+        {
+            if (!_isNowWorking)
+            {
+                return;
+            }
+
+            if (_ctx == null)
+            {
+                return;
+            }
+
+            _ctx.Cancel();
+            _ctx.Dispose();
+
+            _ctx = null;
+            _isNowWorking = false;
         }
 
         public void Pong()
@@ -48,17 +80,6 @@ namespace Positron.Client.Ping
             }
         }
 
-        public void Dispose()
-        {
-            if (_ctx == null)
-            {
-                return;
-            }
-
-            _ctx.Cancel();
-            _ctx.Dispose();
-        
-            _ctx = null;
-        }
+        public void Dispose() => TryStop();
     }
 }

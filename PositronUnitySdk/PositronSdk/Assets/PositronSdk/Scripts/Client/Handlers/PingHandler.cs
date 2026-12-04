@@ -17,11 +17,6 @@ namespace Positron.Client.Handlers
             _pingModel = pingModel;
         }
 
-        public void Dispose()
-        {
-            _pingModel.Dispose();
-        }
-
         public void Handle(ReadOnlyMemory<byte> packet)
         {
             _pingModel.Pong();

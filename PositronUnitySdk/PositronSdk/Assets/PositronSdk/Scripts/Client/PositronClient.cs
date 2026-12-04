@@ -41,15 +41,7 @@ namespace Positron.Client
             }
         }
 
-        public void Dispose()
-        {
-            foreach (IPositronHandler handler in _handlers)
-            {
-                handler.Dispose();
-            }
-
-            Disconnect();
-        }
+        public void Dispose() => Disconnect();
 
         public void Connect()
         {
@@ -58,6 +50,7 @@ namespace Positron.Client
                 return;
             }
 
+            Status = ClientStatus.Connecting;
             ConnectWithSettings().Forget();
         }
 
@@ -65,6 +58,7 @@ namespace Positron.Client
         {
             if (Status == ClientStatus.Connected)
             {
+                Status = ClientStatus.Disconnecing;
                 DisconnectAsync().Forget();
             }
         }
@@ -117,7 +111,7 @@ namespace Positron.Client
         {
             await UniTask.SwitchToMainThread();
 
-            Status = ClientStatus.Disconnecing;
+            _transport.onRawMessage -= OnReceiveMessageFromTransport;
             await _transport.Disconnect();
             Status = ClientStatus.Disconnected;
 
@@ -130,7 +124,6 @@ namespace Positron.Client
 
             try
             {
-                Status = ClientStatus.Connecting;
                 await _transport.Connect(_settings);
                 Status = ClientStatus.Connected;
 
@@ -141,6 +134,7 @@ namespace Positron.Client
             }
             catch (Exception e)
             {
+                Status = ClientStatus.Disconnected;
                 Debug.LogException(e);
                 forceConnectionReset?.Invoke(ConnectionResetError.TimedOut);
             }
