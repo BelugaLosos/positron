@@ -1,5 +1,6 @@
 using Positron.Client.Interfaces;
 using Positron.Client.Mono;
+using Positron.Client.Room.Models.Interfaces;
 using System;
 using UnityEngine;
 
@@ -8,6 +9,7 @@ namespace Positron.Client.NetValues
     public abstract class NetValueManagedBase<T> : INetValueManaged where T : struct
     {
         private PositronNetworkIdentity _carrier;
+        private INetValuesNotifiable _model;
 
         private uint _flatArrayDescriptor;
         private bool _predictable;
@@ -38,17 +40,18 @@ namespace Positron.Client.NetValues
                 }
 
                 _value = value;
-                dataChangedWithFullCallback?.Invoke(this, _flatArrayDescriptor);
+
+                _model?.NotifyNetValueChanged(this, _flatArrayDescriptor);
                 changed?.Invoke();
             }
         }
 
-        public event Action<INetValueManaged, uint> dataChangedWithFullCallback;
         public event Action changed;
 
-        public void MarkInited(uint flatArrayIdDescriptor)
+        public void MarkInited(uint flatArrayIdDescriptor, INetValuesNotifiable model)
         {
             _flatArrayDescriptor = flatArrayIdDescriptor;
+            _model = model;
             IsFullyInited = true;
         }
 

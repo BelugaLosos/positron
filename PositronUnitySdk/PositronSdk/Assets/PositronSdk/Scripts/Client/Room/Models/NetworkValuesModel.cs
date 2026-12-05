@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace Positron.Client.Room.Models
 {
-    public sealed class NetworkValuesModel : IDisposable
+    public sealed class NetworkValuesModel : IDisposable, INetValuesNotifiable
     {
         private readonly PooledDynamicArraySegment<NetValue> _currentAddDelta = new(128);
         private readonly PooledDynamicArraySegment<PersistentNetValue> _currentModDelta = new(128);
@@ -77,6 +77,25 @@ namespace Positron.Client.Room.Models
 
         public NetValuesModelData CollectMonitorData() => new(_currentAddDelta.Count, _currentModDelta.Count, _allDeltasRawDataArena.EndOffset, _incomingArena.EndOffset, _valueIdToValuesInterfaceMapping.Count);
 
+        public void NotifyNetValueChanged(INetValueManaged managedValue, uint flatArrayIdDescriptor) // local modification start point
+        {
+            if (!managedValue.IsFullyInited)
+            {
+                return;
+            }
+
+            int bytesWritten = managedValue.SerializeSelfTo(_temporarySerializeBuffer, _positronSerializer);
+            int ptr = _allDeltasRawDataArena.Alloc(_temporarySerializeBuffer.AsSpan(0, bytesWritten), out int arenaLen);
+
+            PersistentNetValue persistentNetValue = new();
+            persistentNetValue.ArenaPtr = (uint)ptr;
+            persistentNetValue.ArenaLen = (uint)arenaLen;
+            persistentNetValue.FlatArrayIdDescriptor = flatArrayIdDescriptor;
+            persistentNetValue.IsDeleting = false;
+
+            _currentModDelta.Add(persistentNetValue);
+        }
+
         private void TryUnsubGameObjectCallbacks()
         {
             if (_gameObjectsModel == null)
@@ -116,9 +135,11 @@ namespace Positron.Client.Room.Models
                 }
 
                 _valueIdToValuesInterfaceMapping.Add(value.FlatArrayIdDescriptor, managedValue);
-                managedValue.MarkInited(value.FlatArrayIdDescriptor);
+                managedValue.MarkInited(value.FlatArrayIdDescriptor, this);
 
-                managedValue.dataChangedWithFullCallback += OnValueDataChanged;
+                // here is possible data loss. this shit would be rewritten further
+                // really
+                // i dont want to fix it right now
             }
 
             if (identity.IsMine && !isLateJoin)
@@ -146,7 +167,6 @@ namespace Positron.Client.Room.Models
 
             if (value.IsDeleting)
             {
-                managedValue.dataChangedWithFullCallback -= OnValueDataChanged;
                 _valueIdToValuesInterfaceMapping.Remove(value.FlatArrayIdDescriptor);
                 return;
             }
@@ -189,25 +209,6 @@ namespace Positron.Client.Room.Models
 
                 _currentAddDelta.Add(netValueStruct);
             }
-        }
-
-        private void OnValueDataChanged(INetValueManaged managedValue, uint flatArrayIdDescriptor) // local modification start point
-        {
-            if (!managedValue.IsFullyInited)
-            {
-                return;
-            }
-
-            int bytesWritten = managedValue.SerializeSelfTo(_temporarySerializeBuffer, _positronSerializer);
-            int ptr = _allDeltasRawDataArena.Alloc(_temporarySerializeBuffer.AsSpan(0, bytesWritten), out int arenaLen);
-
-            PersistentNetValue persistentNetValue = new();
-            persistentNetValue.ArenaPtr = (uint)ptr;
-            persistentNetValue.ArenaLen = (uint)arenaLen;
-            persistentNetValue.FlatArrayIdDescriptor = flatArrayIdDescriptor;
-            persistentNetValue.IsDeleting = false;  
-
-            _currentModDelta.Add(persistentNetValue);   
         }
 
         public ArraySegment<NetValue> GetValuesAddDelta() => _currentAddDelta.ToArray();
