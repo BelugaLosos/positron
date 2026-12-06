@@ -48,10 +48,16 @@ func (r *RpcsModel) PutTransientDataIncoming(data []byte) {
 	r.incomingCallBufferTransientArena.CloneFrom(data)
 }
 
-func (r *RpcsModel) Call(call gameentities.RpcCall, gameObjectsAddMod []gameentities.GameObject, attemptorId, actualHost uint32) {
+func (r *RpcsModel) Call(call gameentities.RpcCall, gameObjectsAddMod []gameentities.GameObject, attemptorId, actualHost, attemptorsTick uint32) {
 	owner, isExists := r.gameObjectsModel.ThreadUnsafeGetObjectOwner(call.GetObjectId())
 
 	if isExists && (owner != attemptorId && actualHost != attemptorId) {
+		return
+	}
+
+	generation, _ := r.gameObjectsModel.ThreadUnsafeGetObjectGeneration(call.GetObjectId())
+
+	if generation > attemptorsTick {
 		return
 	}
 

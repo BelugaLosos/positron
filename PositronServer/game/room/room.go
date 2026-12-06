@@ -156,6 +156,8 @@ func (r *Room) ProcessTick(packet *datatransferobjects.GameTickPacket, netValues
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
 
+	currentTick := r.clock.GetTicksAmountSinceStartup()
+
 	peerUuid := packet.GetSourceClient()
 	if _, hasKey := r.connectedPeers[peerUuid]; !hasKey {
 		fmt.Printf("Peer '%v' does not in but send tick", peerUuid)
@@ -166,28 +168,32 @@ func (r *Room) ProcessTick(packet *datatransferobjects.GameTickPacket, netValues
 	r.rpcsModel.PutTransientDataIncoming(rpcsArena)
 
 	for i := range packet.GetNewObjects() {
-		r.gameObjectsModel.AddGameObject(packet.GetNewObjects()[i], packet.GetSourceClient())
+		r.gameObjectsModel.AddGameObject(packet.GetNewObjects()[i], packet.GetSourceClient(), currentTick)
 	}
 
 	for i := range packet.GetNewValues() {
+		// here i must add protection too.
+		// but first of all i need to rewrite this protocol of init
 		r.netValuesModel.AddValue(packet.GetNewValues()[i], packet.GetSourceClient(), r.hostIndex)
 	}
 
 	for i := range packet.GetModValues() {
+		// here i must add protection too.
+		// but first of all i need to rewrite this protocol of init
 		r.netValuesModel.ModifyValue(packet.GetModValues()[i], packet.GetSourceClient(), r.hostIndex)
 	}
 
 	addMod := r.gameObjectsModel.GetSpecificAddModification()
 
 	for i := range packet.GetRpcs() {
-		r.rpcsModel.Call(packet.GetRpcs()[i], addMod, packet.GetSourceClient(), r.hostIndex)
+		r.rpcsModel.Call(packet.GetRpcs()[i], addMod, packet.GetSourceClient(), r.hostIndex, packet.GetTick())
 	}
 
 	for i := range packet.GetRemovedObjects() {
 		removingObj := packet.GetRemovedObjects()[i]
 		attemptor := packet.GetSourceClient()
 
-		wasRemoved := r.gameObjectsModel.TryRemoveGameObject(removingObj, attemptor, r.hostIndex)
+		wasRemoved := r.gameObjectsModel.TryRemoveGameObject(removingObj, attemptor, r.hostIndex, currentTick)
 
 		if wasRemoved {
 			r.netValuesModel.RemoveAllValuesFromObject(removingObj)
@@ -195,14 +201,14 @@ func (r *Room) ProcessTick(packet *datatransferobjects.GameTickPacket, netValues
 		}
 	}
 
-	r.gameObjectsModel.TransferObjectsOwnershipToTargetClient(packet.GetTranferedObjects(), packet.GetSourceClient())
+	r.gameObjectsModel.TransferObjectsOwnershipToTargetClient(packet.GetTranferedObjects(), packet.GetSourceClient(), packet.GetTick())
 }
 
 func (r *Room) ProcessUnreliableTick(packet *datatransferobjects.GameUnreliableTickPacket) {
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
 
-	r.gameObjectsModel.MoveGameObjects(packet, r.hostIndex)
+	r.gameObjectsModel.MoveGameObjects(packet, r.hostIndex, packet.GetTick())
 }
 
 func (r *Room) GetHost() uint32 {

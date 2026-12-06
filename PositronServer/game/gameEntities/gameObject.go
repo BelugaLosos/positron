@@ -8,8 +8,11 @@ import (
 )
 
 type GameObject struct {
-	positron   Vector3
-	rotation   Vector3
+	position Vector3
+	rotation Vector3
+
+	lastCreationOrRemoveTick uint32 // server only field
+
 	id         uint32
 	owner      uint32
 	assetIndex uint16
@@ -18,12 +21,13 @@ type GameObject struct {
 
 func NewGameObject(id uint32, ownerPeer uint32, assetIndex uint16, creationId uint16, position Vector3, rotation Vector3) GameObject {
 	return GameObject{
-		id:         id,
-		owner:      ownerPeer,
-		assetIndex: assetIndex,
-		creationId: creationId,
-		positron:   position,
-		rotation:   rotation,
+		id:                       id,
+		owner:                    ownerPeer,
+		assetIndex:               assetIndex,
+		creationId:               creationId,
+		position:                 position,
+		rotation:                 rotation,
+		lastCreationOrRemoveTick: 0,
 	}
 }
 
@@ -59,7 +63,7 @@ func (g *GameObject) EncodeMsgpack(enc *msgpack.Encoder) error {
 		return err
 	}
 
-	err = g.positron.EncodeMsgpack(enc)
+	err = g.position.EncodeMsgpack(enc)
 
 	if err != nil {
 		return err
@@ -104,7 +108,7 @@ func (g *GameObject) DecodeMsgpack(dec *msgpack.Decoder) error {
 		return err
 	}
 
-	err = g.positron.DecodeMsgpack(dec)
+	err = g.position.DecodeMsgpack(dec)
 
 	if err != nil {
 		return err
@@ -141,11 +145,15 @@ func (o *GameObject) GetAssetIndex() uint16 {
 }
 
 func (o *GameObject) GetPosition() Vector3 {
-	return o.positron
+	return o.position
 }
 
 func (o *GameObject) GetRotation() Vector3 {
 	return o.rotation
+}
+
+func (o *GameObject) GetLastCreationOrRemoveTick() uint32 {
+	return o.lastCreationOrRemoveTick
 }
 
 func (o *GameObject) SetIdAndOnwer(id uint32, owner uint32) {
@@ -153,9 +161,17 @@ func (o *GameObject) SetIdAndOnwer(id uint32, owner uint32) {
 	o.owner = owner
 }
 
+func (o *GameObject) SetRecentTick(tick uint32) {
+	if tick < o.lastCreationOrRemoveTick {
+		return
+	}
+
+	o.lastCreationOrRemoveTick = tick
+}
+
 func (o *GameObject) Move(position Vector3, rotation Vector3) {
 	o.rotation = rotation
-	o.positron = position
+	o.position = position
 }
 
 type Vector3 struct {

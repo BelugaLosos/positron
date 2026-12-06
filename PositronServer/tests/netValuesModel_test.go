@@ -9,7 +9,7 @@ import (
 
 func TestAddValue(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -33,7 +33,7 @@ func TestAddValue(t *testing.T) {
 
 func TestReset(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -57,7 +57,7 @@ func TestReset(t *testing.T) {
 
 func TestValueMod(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 4)
 	model.PutTransientDataIncoming(arenaImitation)
@@ -98,8 +98,8 @@ func TestValueMod(t *testing.T) {
 
 func TestValueDeletion(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 4)
 	model.PutTransientDataIncoming(arenaImitation)
@@ -130,7 +130,7 @@ func TestValueDeletion(t *testing.T) {
 
 func TestGetValues(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -150,7 +150,7 @@ func TestGetValues(t *testing.T) {
 
 func TestAuthorityViolationOnModify(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -181,7 +181,7 @@ func TestCreatingZombieValues(t *testing.T) {
 
 func TestCreatingOnForeignObject(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -196,7 +196,7 @@ func TestCreatingOnForeignObject(t *testing.T) {
 
 func TestAddingEmptyValue(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -211,7 +211,7 @@ func TestAddingEmptyValue(t *testing.T) {
 
 func TestModEmptyValue(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -230,7 +230,7 @@ func TestModEmptyValue(t *testing.T) {
 
 func TestAddValueWithHostAuthority(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 0, 4)
 	arenaImitation = binary.BigEndian.AppendUint32(arenaImitation, 1245)
@@ -254,7 +254,7 @@ func TestAddValueWithHostAuthority(t *testing.T) {
 
 func TestValueModWithHostAuthority(t *testing.T) {
 	gameObjectsModel := roommodels.NewGameObjectsModel(1, 2, true)
-	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3)
+	gameObjectsModel.AddGameObject(gameentities.NewGameObject(0, 3, 1, 1, gameentities.Vector3{}, gameentities.Vector3{}), 3, 0)
 	model := roommodels.NewNetValuesModel(gameObjectsModel)
 	arenaImitation := make([]byte, 4)
 	model.PutTransientDataIncoming(arenaImitation)

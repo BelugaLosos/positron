@@ -30,6 +30,7 @@ type GameObjectsModel struct {
 
 type ReadOnlyGameObjectsModel interface {
 	ThreadUnsafeGetObjectOwner(objectId uint32) (uint32, bool)
+	ThreadUnsafeGetObjectGeneration(objectId uint32) (uint32, bool)
 }
 
 const (
@@ -82,7 +83,7 @@ func (g *GameObjectsModel) ResetTempBuffers() {
 	g.transferCache = g.transferCache[:0]
 }
 
-func (g *GameObjectsModel) MoveGameObjects(movingPacket *datatransferobjects.GameUnreliableTickPacket, actualHost uint32) {
+func (g *GameObjectsModel) MoveGameObjects(movingPacket *datatransferobjects.GameUnreliableTickPacket, actualHost, attemptorsTick uint32) {
 	delta := movingPacket.GetMovedObjects()
 	source := movingPacket.GetSourceClient()
 
@@ -96,6 +97,10 @@ func (g *GameObjectsModel) MoveGameObjects(movingPacket *datatransferobjects.Gam
 		gameObjectCopy, exist := g.getObjectById(position.GetObjectId())
 
 		if !exist {
+			continue
+		}
+
+		if gameObjectCopy.GetLastCreationOrRemoveTick() > attemptorsTick {
 			continue
 		}
 
@@ -163,9 +168,10 @@ func (g *GameObjectsModel) StickStaticsToMoveDelta() {
 	}
 }
 
-func (g *GameObjectsModel) AddGameObject(gameObject gameentities.GameObject, attemptor uint32) {
+func (g *GameObjectsModel) AddGameObject(gameObject gameentities.GameObject, attemptor, currentTick uint32) {
 	id := g.generateId()
 	gameObject.SetIdAndOnwer(id, attemptor)
+	gameObject.SetRecentTick(currentTick)
 	g.allocateChunkIfNeed(id)
 
 	g.flatObjectsContainer[id] = gameObject
@@ -179,7 +185,7 @@ func (g *GameObjectsModel) AddGameObject(gameObject gameentities.GameObject, att
 	g.currntObjectsCount++
 }
 
-func (g *GameObjectsModel) TryRemoveGameObject(id uint32, attemptor uint32, actualHost uint32) bool {
+func (g *GameObjectsModel) TryRemoveGameObject(id, attemptor, actualHost, currentTick uint32) bool {
 	success := false
 
 	object, exist := g.getObjectById(id)
@@ -187,6 +193,9 @@ func (g *GameObjectsModel) TryRemoveGameObject(id uint32, attemptor uint32, actu
 	if exist && (object.GetOwnerId() == attemptor || attemptor == actualHost) {
 		g.removeCache = append(g.removeCache, id)
 		g.freedIds = append(g.freedIds, id)
+
+		g.defaultEmptyObject.SetRecentTick(currentTick)
+		g.defaultEmptyTransform.UpdateLastTick(currentTick)
 
 		g.flatObjectsContainer[id] = g.defaultEmptyObject
 		g.flatTransformsContainer[id] = g.defaultEmptyTransform
@@ -208,21 +217,35 @@ func (g *GameObjectsModel) TransferObjectsFromClientToHost(clientId uint32, actu
 
 		if gameObject.GetOwnerId() == clientId {
 			gameObject.SetIdAndOnwer(gameObject.GetId(), actualHost)
-			g.addToTempTransfer(gameObject, actualHost)
+			g.addToTempTransferAndWriteCont(gameObject, actualHost)
 		}
 	}
 }
 
-func (g *GameObjectsModel) TransferObjectsOwnershipToTargetClient(requestedTransfer []uint32, newOwner uint32) {
+func (g *GameObjectsModel) TransferObjectsOwnershipToTargetClient(requestedTransfer []uint32, newOwner, requesterTick uint32) {
 	for i := range requestedTransfer {
-		requestedObject := g.flatObjectsContainer[requestedTransfer[i]]
+		requestedId := requestedTransfer[i]
+
+		if int(requestedId) >= len(g.flatObjectsContainer) {
+			continue
+		}
+
+		requestedObject := g.flatObjectsContainer[requestedId]
 
 		if requestedObject.GetId() == 0 {
 			continue
 		}
 
+		if requestedObject.GetLastCreationOrRemoveTick() > requesterTick {
+			continue
+		}
+
+		if requestedObject.GetOwnerId() == newOwner {
+			continue
+		}
+
 		requestedObject.SetIdAndOnwer(requestedObject.GetId(), newOwner)
-		g.addToTempTransfer(requestedObject, newOwner)
+		g.addToTempTransferAndWriteCont(requestedObject, newOwner)
 	}
 }
 
@@ -240,7 +263,21 @@ func (g *GameObjectsModel) ThreadUnsafeGetObjectOwner(objectId uint32) (uint32, 
 	return obj.GetOwnerId(), true
 }
 
-func (g *GameObjectsModel) addToTempTransfer(obj gameentities.GameObject, newOwner uint32) {
+func (g *GameObjectsModel) ThreadUnsafeGetObjectGeneration(objectId uint32) (uint32, bool) {
+	if int64(objectId) >= int64(len(g.flatObjectsContainer)) {
+		return 0, false
+	}
+
+	obj := g.flatObjectsContainer[objectId]
+
+	if obj.GetId() == 0 {
+		return 0, false
+	}
+
+	return obj.GetLastCreationOrRemoveTick(), true
+}
+
+func (g *GameObjectsModel) addToTempTransferAndWriteCont(obj gameentities.GameObject, newOwner uint32) {
 	g.transferCache = append(g.transferCache, newOwner)
 	g.transferCache = append(g.transferCache, obj.GetId())
 

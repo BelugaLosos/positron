@@ -7,18 +7,21 @@ import (
 )
 
 type Tranform struct {
+	staticScoreCounter int // THIS FIELD MUST BE INGNORED IN SERIALIZATION/DESERIALIZATION OF DATA
+
 	position Vector3
 	rotation Vector3
 	objectId uint32
 
-	staticScoreCounter int // THIS FIELD MUST BE INGNORED IN SERIALIZATION/DESERIALIZATION OF DATA
+	lastCreationOrRemoveTick uint32 // server only
 }
 
 func NewTransform(gameObject GameObject) Tranform {
 	return Tranform{
-		objectId: gameObject.GetId(),
-		position: gameObject.GetPosition(),
-		rotation: gameObject.GetRotation(),
+		objectId:                 gameObject.GetId(),
+		position:                 gameObject.GetPosition(),
+		rotation:                 gameObject.GetRotation(),
+		lastCreationOrRemoveTick: gameObject.GetLastCreationOrRemoveTick(),
 	}
 }
 
@@ -103,4 +106,16 @@ func (t *Tranform) EvaluateStaticScore() {
 
 func (t *Tranform) ResetStaticScore() {
 	t.staticScoreCounter = 0
+}
+
+func (t *Tranform) UpdateLastTick(tick uint32) {
+	if tick < t.lastCreationOrRemoveTick {
+		return
+	}
+
+	t.lastCreationOrRemoveTick = tick
+}
+
+func (t *Tranform) GetLastCreationOrRemoveTick() uint32 {
+	return t.lastCreationOrRemoveTick
 }
