@@ -55,22 +55,34 @@ func (a *AuthoritySchemasAccesor) GetNetValuesCount() int {
 	return len(a.schema.ObjectWithNetValues)
 }
 
-func (a *AuthoritySchemasAccesor) GetPrefabAuthority(prefabId uint16) (PrefabAuthoritySchema, error) {
-	if int64(prefabId) >= int64(len(a.schema.PrefabSchemas)) {
-		return PrefabAuthoritySchema{}, fmt.Errorf("Out of index schema access prevented panic")
-	}
-
-	return a.schema.PrefabSchemas[prefabId], nil
+func (a *AuthoritySchemasAccesor) GetRpcsCount() int {
+	return len(a.schema.RpcSchemas)
 }
 
-func (a *AuthoritySchemasAccesor) GetNetValueAuthority(prefabId, valueOnObjectId uint16) (NetValueAuthoritySchema, error) {
+func (a *AuthoritySchemasAccesor) GetPrefabAuthority(prefabId uint16) (PrefabAuthoritySchema, bool) {
+	if int64(prefabId) >= int64(len(a.schema.PrefabSchemas)) {
+		return PrefabAuthoritySchema{}, false
+	}
+
+	return a.schema.PrefabSchemas[prefabId], true
+}
+
+func (a *AuthoritySchemasAccesor) GetNetValueAuthority(prefabId, valueOnObjectId uint16) (NetValueAuthoritySchema, bool, byte) {
 	if int64(prefabId) >= int64(len(a.schema.ObjectWithNetValues)) {
-		return NetValueAuthoritySchema{}, fmt.Errorf("Out of index schema access prevent panic (net values object access) prefabId %v valueOnObjectId %v", prefabId, valueOnObjectId)
+		return NetValueAuthoritySchema{}, false, 1
 	}
 
 	if int64(valueOnObjectId) >= int64(len(a.schema.ObjectWithNetValues[prefabId].ContainedNetValueSchemas)) {
-		return NetValueAuthoritySchema{}, fmt.Errorf("Out of index schema access prevent panic (net values net value on object access) prefabId %v valueOnObjectId %v", prefabId, valueOnObjectId)
+		return NetValueAuthoritySchema{}, false, 2
 	}
 
-	return a.schema.ObjectWithNetValues[prefabId].ContainedNetValueSchemas[valueOnObjectId], nil
+	return a.schema.ObjectWithNetValues[prefabId].ContainedNetValueSchemas[valueOnObjectId], true, 0
+}
+
+func (a *AuthoritySchemasAccesor) GetRpcAuthority(methodId uint16) (RpcAuthoritySchema, bool) {
+	if int64(methodId) >= int64(len(a.schema.RpcSchemas)) {
+		return RpcAuthoritySchema{}, false
+	}
+
+	return a.schema.RpcSchemas[methodId], true
 }

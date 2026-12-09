@@ -6,7 +6,7 @@ import (
 )
 
 func TestParsingJson(t *testing.T) {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 
 	if err := accesor.ParseJson([]byte(mockJson)); err != nil {
@@ -21,40 +21,48 @@ func TestParsingJson(t *testing.T) {
 		t.Error("data corrupted")
 	}
 
-	if scheme, err := accesor.GetPrefabAuthority(0); err != nil || scheme.SpawnAuthoruty != 2 || scheme.DestroyAuthority != 1 || scheme.OwnershipTransferAuthority != 2 {
-		t.Errorf("Object authority data corrupted %v %v", err, scheme)
+	if accesor.GetRpcsCount() != 1 {
+		t.Errorf("data corrupted")
 	}
 
-	if scheme, err := accesor.GetNetValueAuthority(0, 0); err != nil || scheme.NetValueChangesAuthority != 1 {
-		t.Errorf("Net value authority data corrupted %v %v", err, scheme)
+	if scheme, success := accesor.GetPrefabAuthority(0); !success || scheme.SpawnAuthoruty != 2 || scheme.DestroyAuthority != 1 || scheme.OwnershipTransferAuthority != 2 {
+		t.Errorf("Object authority data corrupted %v", scheme)
+	}
+
+	if scheme, success, errCode := accesor.GetNetValueAuthority(0, 0); !success || scheme.NetValueChangesAuthority != 1 {
+		t.Errorf("Net value authority data corrupted %v %v", errCode, scheme)
+	}
+
+	if schema, success := accesor.GetRpcAuthority(0); !success || !schema.IsUsed || schema.RpcSource != 1 || schema.RpcTarget != 2 {
+		t.Errorf("Rpc authority corrupted %v", schema)
 	}
 }
 
 func TestConfigAccessViolationProof(t *testing.T) {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 
 	if err := accesor.ParseJson([]byte(mockJson)); err != nil {
 		t.Error(err)
 	}
 
-	if _, err := accesor.GetPrefabAuthority(1); err == nil {
+	if _, success := accesor.GetPrefabAuthority(1); !success {
 		t.Error("Protection is not working")
 	}
 
-	if _, err := accesor.GetPrefabAuthority(0); err != nil {
+	if _, success := accesor.GetPrefabAuthority(0); !success {
 		t.Error("Unexpected error wrihe reading valid object id")
 	}
 
-	if _, err := accesor.GetNetValueAuthority(1, 0); err == nil {
+	if _, success, _ := accesor.GetNetValueAuthority(1, 0); !success {
 		t.Error("Protection is not working")
 	}
 
-	if _, err := accesor.GetNetValueAuthority(0, 1); err == nil {
+	if _, success, _ := accesor.GetNetValueAuthority(0, 1); !success {
 		t.Error("Protection is not working")
 	}
 
-	if _, err := accesor.GetNetValueAuthority(0, 0); err != nil {
+	if _, success, _ := accesor.GetNetValueAuthority(0, 0); !success {
 		t.Error("Unexpected error while reading valid combination of prefId and valId")
 	}
 }

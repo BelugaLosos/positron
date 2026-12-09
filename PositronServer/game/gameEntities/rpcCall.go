@@ -9,13 +9,13 @@ import (
 )
 
 type RpcCall struct {
-	arenaPtr     uint32
+	arenaPtr     uint32 //can be omitted
 	arenaLen     uint32
-	targetClient uint32
+	targetClient uint32 // can be moved into DYNAMIC field writted out in PAYLOAD like CreationId
 	objectId     uint32
 	methodId     uint16
 	subObjectId  uint16
-	rpcType      uint8
+	rpcType      uint8 // can be omitted
 }
 
 func NewRpcCall(ptr, dlen, objId, targetClient uint32, subObjectsId uint16, rpcType uint8, methodId uint16) RpcCall {

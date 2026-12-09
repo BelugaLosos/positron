@@ -7,6 +7,7 @@ import (
 	datatransferobjects "positron/game/dataTransferObjects"
 	gameentities "positron/game/gameEntities"
 	roommodels "positron/game/room/roomModels"
+	authorityschemas "positron/internal/authoritySchemas"
 	"strconv"
 	"sync"
 	"time"
@@ -60,10 +61,10 @@ func clamp(current int, min int, max int) int {
 	return current
 }
 
-func NewRoom(name string, maxSlots int32, ttl time.Duration, scene uint32, tickrate uint32, externalData []byte, rtLimit, rtThrashold int, rtForceDisable bool) *Room {
+func NewRoom(name string, maxSlots int32, ttl time.Duration, scene uint32, tickrate uint32, externalData []byte, rtLimit, rtThrashold int, rtForceDisable bool, authorityAcessor *authorityschemas.AuthoritySchemasAccesor) *Room {
 	log.Printf("Created room with params N: %v P_CAP: %v TTL: %v SC: %v T_RATE: %v DATA_SEGMENT: %v RT_L: %v RT_Th: %v RT_FORCE_DISABLE: %v", name, maxSlots, ttl, scene, tickrate, externalData, rtLimit, rtThrashold, rtForceDisable)
 
-	gameObjectsModel := roommodels.NewGameObjectsModel(rtLimit, rtThrashold, rtForceDisable)
+	gameObjectsModel := roommodels.NewGameObjectsModel(rtLimit, rtThrashold, rtForceDisable, authorityAcessor)
 
 	return &Room{
 		mutex:              &sync.RWMutex{},
@@ -168,7 +169,7 @@ func (r *Room) ProcessTick(packet *datatransferobjects.GameTickPacket, netValues
 	r.rpcsModel.PutTransientDataIncoming(rpcsArena)
 
 	for i := range packet.GetNewObjects() {
-		r.gameObjectsModel.AddGameObject(packet.GetNewObjects()[i], packet.GetSourceClient(), currentTick)
+		r.gameObjectsModel.AddGameObject(packet.GetNewObjects()[i], packet.GetSourceClient(), r.hostIndex, currentTick)
 	}
 
 	for i := range packet.GetNewValues() {
@@ -201,7 +202,7 @@ func (r *Room) ProcessTick(packet *datatransferobjects.GameTickPacket, netValues
 		}
 	}
 
-	r.gameObjectsModel.TransferObjectsOwnershipToTargetClient(packet.GetTranferedObjects(), packet.GetSourceClient(), packet.GetTick())
+	r.gameObjectsModel.TransferObjectsOwnershipToTargetClient(packet.GetTranferedObjects(), packet.GetSourceClient(), r.hostIndex, packet.GetTick())
 }
 
 func (r *Room) ProcessUnreliableTick(packet *datatransferobjects.GameUnreliableTickPacket) {

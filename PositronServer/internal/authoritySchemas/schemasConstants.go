@@ -3,6 +3,8 @@ package authorityschemas
 const (
 	AUTHORITY_SCHEMA_FILE_NAME = "AuthoritySchema.json"
 
+	//------PREFABS-------
+
 	PREFAB_SPAWN_ANY  = 0x0
 	PREFAB_SPAWN_HOST = 0x1
 
@@ -13,6 +15,8 @@ const (
 	PREFAB_OWNERSHIP_TRANSFER_FORBIDDEN = 0x0
 	PREFAB_OWNERSHIP_TRANSFER_HOST      = 0x1
 	PREFAB_OWNERSHIP_TRANSFER_ANY       = 0x2
+
+	//------NETVAL-------
 
 	NET_VALUE_OWNER = 0x0
 	NET_VALUE_HOST  = 0x1

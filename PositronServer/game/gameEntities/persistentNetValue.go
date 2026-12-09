@@ -9,8 +9,8 @@ import (
 type PersistentNetValue struct {
 	flatArrayIdDescriptor uint32
 	arenaPtr              uint32
-	arenaLen              uint32
-	deleting              bool
+	arenaLen              uint32 // can be omitted
+	deleting              bool   // must be omitted
 }
 
 func NewPersistentNetValue(flatIndex, arenaPtr, arenaLen uint32, isDeleting bool) PersistentNetValue {

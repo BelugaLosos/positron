@@ -37,7 +37,17 @@ func main() {
 	authoritySchemasAccesor.MustLoad()
 
 	wg := &sync.WaitGroup{}
-	game := gameserver.NewGameServer(*transportAddr+":"+strconv.Itoa(*transportPort), transport.NewWsTransport(), marshaller.NewMessagePackMarshaller(), *version, int(*ticksToRetransmitStaticObjects), int(*ticksToMarkObjectAsStatic), bool(*forceDisableStaticsRetransmit))
+
+	game := gameserver.NewGameServer(
+		*transportAddr+":"+strconv.Itoa(*transportPort),
+		transport.NewWsTransport(),
+		marshaller.NewMessagePackMarshaller(),
+		*version,
+		int(*ticksToRetransmitStaticObjects),
+		int(*ticksToMarkObjectAsStatic),
+		bool(*forceDisableStaticsRetransmit),
+		authoritySchemasAccesor,
+	)
 
 	log.Printf("Starting positron semi-dedicated server v%s", *version)
 	err := game.Start(wg)

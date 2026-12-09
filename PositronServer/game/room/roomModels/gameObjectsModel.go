@@ -3,10 +3,13 @@ package roommodels
 import (
 	datatransferobjects "positron/game/dataTransferObjects"
 	gameentities "positron/game/gameEntities"
+	authorityschemas "positron/internal/authoritySchemas"
 	"positron/util"
 )
 
 type GameObjectsModel struct {
+	authoritySchemasAccessor *authorityschemas.AuthoritySchemasAccesor
+
 	defaultEmptyObject    gameentities.GameObject
 	defaultEmptyTransform gameentities.Tranform
 
@@ -39,8 +42,9 @@ const (
 	ALLOCATION_CHUNK       = 128
 )
 
-func NewGameObjectsModel(rtLinmit, rtThrashold int, rtForceDisable bool) *GameObjectsModel {
+func NewGameObjectsModel(rtLinmit, rtThrashold int, rtForceDisable bool, schemasAccessor *authorityschemas.AuthoritySchemasAccesor) *GameObjectsModel {
 	return &GameObjectsModel{
+		authoritySchemasAccessor:          schemasAccessor,
 		defaultEmptyObject:                gameentities.GameObject{},
 		defaultEmptyTransform:             gameentities.Tranform{},
 		worldCache:                        make([]gameentities.GameObject, 32),
@@ -168,7 +172,18 @@ func (g *GameObjectsModel) StickStaticsToMoveDelta() {
 	}
 }
 
-func (g *GameObjectsModel) AddGameObject(gameObject gameentities.GameObject, attemptor, currentTick uint32) {
+func (g *GameObjectsModel) AddGameObject(gameObject gameentities.GameObject, attemptor, actualHost, currentTick uint32) {
+	objectAssetId := gameObject.GetAssetIndex()
+	schema, exists := g.authoritySchemasAccessor.GetPrefabAuthority(objectAssetId)
+
+	if !exists {
+		return
+	}
+
+	if schema.SpawnAuthoruty == authorityschemas.PREFAB_SPAWN_HOST && attemptor != actualHost {
+		return
+	}
+
 	id := g.generateId()
 	gameObject.SetIdAndOnwer(id, attemptor)
 	gameObject.SetRecentTick(currentTick)
@@ -186,25 +201,40 @@ func (g *GameObjectsModel) AddGameObject(gameObject gameentities.GameObject, att
 }
 
 func (g *GameObjectsModel) TryRemoveGameObject(id, attemptor, actualHost, currentTick uint32) bool {
-	success := false
-
 	object, exist := g.getObjectById(id)
 
-	if exist && (object.GetOwnerId() == attemptor || attemptor == actualHost) {
-		g.removeCache = append(g.removeCache, id)
-		g.freedIds = append(g.freedIds, id)
-
-		g.defaultEmptyObject.SetRecentTick(currentTick)
-		g.defaultEmptyTransform.UpdateLastTick(currentTick)
-
-		g.flatObjectsContainer[id] = g.defaultEmptyObject
-		g.flatTransformsContainer[id] = g.defaultEmptyTransform
-
-		success = true
-		g.currntObjectsCount--
+	if !exist {
+		return false
 	}
 
-	return success
+	if object.GetLastCreationOrRemoveTick() > currentTick {
+		return false
+	}
+
+	objectAssetId := object.GetAssetIndex()
+	schema, _ := g.authoritySchemasAccessor.GetPrefabAuthority(objectAssetId)
+	destroyAuthority := schema.DestroyAuthority
+
+	if destroyAuthority == authorityschemas.PREFAB_DESTROY_HOST && attemptor != actualHost {
+		return false
+	}
+
+	if destroyAuthority == authorityschemas.PREFAB_DESTROY_OWNER && object.GetOwnerId() != attemptor {
+		return false
+	}
+
+	g.removeCache = append(g.removeCache, id)
+	g.freedIds = append(g.freedIds, id)
+
+	g.defaultEmptyObject.SetRecentTick(currentTick)
+	g.defaultEmptyTransform.UpdateLastTick(currentTick)
+
+	g.flatObjectsContainer[id] = g.defaultEmptyObject
+	g.flatTransformsContainer[id] = g.defaultEmptyTransform
+
+	g.currntObjectsCount--
+
+	return true
 }
 
 func (g *GameObjectsModel) TransferObjectsFromClientToHost(clientId uint32, actualHost uint32) {
@@ -222,7 +252,7 @@ func (g *GameObjectsModel) TransferObjectsFromClientToHost(clientId uint32, actu
 	}
 }
 
-func (g *GameObjectsModel) TransferObjectsOwnershipToTargetClient(requestedTransfer []uint32, newOwner, requesterTick uint32) {
+func (g *GameObjectsModel) TransferObjectsOwnershipToTargetClient(requestedTransfer []uint32, newOwner, actualHost, requesterTick uint32) {
 	for i := range requestedTransfer {
 		requestedId := requestedTransfer[i]
 
@@ -241,6 +271,16 @@ func (g *GameObjectsModel) TransferObjectsOwnershipToTargetClient(requestedTrans
 		}
 
 		if requestedObject.GetOwnerId() == newOwner {
+			continue
+		}
+
+		authority, _ := g.authoritySchemasAccessor.GetPrefabAuthority(requestedObject.GetAssetIndex())
+
+		if authority.OwnershipTransferAuthority == authorityschemas.PREFAB_OWNERSHIP_TRANSFER_FORBIDDEN {
+			continue
+		}
+
+		if authority.OwnershipTransferAuthority == authorityschemas.PREFAB_OWNERSHIP_TRANSFER_HOST && newOwner != actualHost {
 			continue
 		}
 

@@ -5,8 +5,17 @@ import (
 	datatransferobjects "positron/game/dataTransferObjects"
 	gameentities "positron/game/gameEntities"
 	roommodels "positron/game/room/roomModels"
+	authorityschemas "positron/internal/authoritySchemas"
 	"testing"
 )
+
+func ConstructWorkingAccessorWithMockData() *authorityschemas.AuthoritySchemasAccesor {
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	accesor := authorityschemas.NewAuthoritySchemasAccesor()
+	accesor.ParseJson([]byte(mockJson))
+
+	return accesor
+}
 
 func TestGetGameObjects(t *testing.T) {
 	model := roommodels.NewGameObjectsModel(50, 30, false)

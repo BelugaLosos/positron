@@ -10,11 +10,11 @@ type NetValue struct {
 	persistentMemoryDescriptor int // this is only local server value and MUST NOT BE serialized and transfered via network
 
 	arenaPtr              uint32
-	arenaLen              uint32
+	arenaLen              uint32 // can be omitted
 	parentObjectId        uint32
 	flatArrayIdDescriptor uint32
 	valueId               uint16
-	deleting              bool
+	deleting              bool // must be omitted due to further removal of net value independncy from objects
 }
 
 func NewNetValueAsTransient(ptr, len, parentObj uint32, valueId uint16, isDeleting bool) NetValue {

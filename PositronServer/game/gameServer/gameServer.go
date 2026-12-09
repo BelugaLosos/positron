@@ -6,14 +6,16 @@ import (
 	eventtypes "positron/game/gameHandlers/eventTypes"
 	"positron/game/room"
 	"positron/internal"
+	authorityschemas "positron/internal/authoritySchemas"
 	networkio "positron/internal/networkIo"
 	"sync"
 	"time"
 )
 
 type GameServer struct {
-	mutex       *sync.RWMutex
-	termination chan interface{}
+	mutex                    *sync.RWMutex
+	authoritySchemasAccessor *authorityschemas.AuthoritySchemasAccesor
+	termination              chan interface{}
 
 	addr            string
 	transport       internal.PositronTransportServer
@@ -42,9 +44,10 @@ var rawBuffersPool = sync.Pool{
 	},
 }
 
-func NewGameServer(addr string, transport internal.PositronTransportServer, marshaller internal.MarshalService, version string, rtLimit, rtThrashold int, rtDisable bool) *GameServer {
+func NewGameServer(addr string, transport internal.PositronTransportServer, marshaller internal.MarshalService, version string, rtLimit, rtThrashold int, rtDisable bool, authoritySchemaAccessor *authorityschemas.AuthoritySchemasAccesor) *GameServer {
 	server := &GameServer{
 		mutex:                                  &sync.RWMutex{},
+		authoritySchemasAccessor:               authoritySchemaAccessor,
 		termination:                            make(chan interface{}),
 		addr:                                   addr,
 		transport:                              transport,
@@ -99,7 +102,7 @@ func (g *GameServer) CreateRoom(name string, maxSlots int32, ttl time.Duration, 
 	g.mutex.Lock()
 	defer g.mutex.Unlock()
 
-	room := room.NewRoom(name, maxSlots, ttl, scene, tickrate, externalData, g.retransmitStaticObjectsLimit, g.retransmitStaticObjectsFramesThrashold, g.retransmissionForceDisabled)
+	room := room.NewRoom(name, maxSlots, ttl, scene, tickrate, externalData, g.retransmitStaticObjectsLimit, g.retransmitStaticObjectsFramesThrashold, g.retransmissionForceDisabled, g.authoritySchemasAccessor)
 	room.AddPostfixToUuid(g.lastRoomUuidPostfix)
 	g.lastRoomUuidPostfix++
 
