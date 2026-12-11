@@ -35,7 +35,7 @@ func (m *mockGameServerForZeroAllocTest) GetVersion() string {
 }
 
 func TestRoomGetters(t *testing.T) {
-	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false)
+	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false, ConstructWorkingAccessorWithMockData())
 
 	if room.GetHost() != 0 {
 		t.Error("host corruption")
@@ -67,7 +67,7 @@ func TestRoomGetters(t *testing.T) {
 }
 
 func TestAddPeer(t *testing.T) {
-	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false)
+	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false, ConstructWorkingAccessorWithMockData())
 
 	id, err := room.AddPeer("1")
 
@@ -97,7 +97,7 @@ func TestAddPeer(t *testing.T) {
 }
 
 func TestRemovePeer(t *testing.T) {
-	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false)
+	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false, ConstructWorkingAccessorWithMockData())
 	room.AddPeer("1")
 	room.AddPeer("2")
 
@@ -109,13 +109,13 @@ func TestRemovePeer(t *testing.T) {
 }
 
 func TestTick(t *testing.T) {
-	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false)
+	room := room.NewRoom("test", 10, 10*time.Second, 0, 30, make([]byte, 3), 50, 30, false, ConstructWorkingAccessorWithMockData())
 	room.AddPeer("1111")
 	room.ProcessTick(datatransferobjects.NewTickPacket(
 		1,
 		1,
 		1,
-		[]gameentities.GameObject{gameentities.NewGameObject(0, 1, 1, 1, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))},
+		[]gameentities.GameObject{gameentities.NewGameObject(0, 1, 0, 1, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))},
 		[]uint32{},
 		[]uint32{},
 		[]gameentities.NetValue{},
@@ -133,7 +133,7 @@ func TestTick(t *testing.T) {
 
 	if len(newGos) != 1 {
 		t.Error("not valid len")
-	} else if newGos[0].GetId() != 1 || newGos[0].GetCreationId() != 1 || newGos[0].GetAssetIndex() != 1 {
+	} else if newGos[0].GetId() != 1 || newGos[0].GetCreationId() != 1 || newGos[0].GetAssetIndex() != 0 {
 		t.Error("data corrupt")
 	}
 
@@ -150,14 +150,14 @@ func TestTick(t *testing.T) {
 
 	if len(worldObjects) != 1 || len(worldValues) != 0 || len(cachedRpcs) != 0 {
 		t.Error("World corruption")
-	} else if worldObjects[0].GetId() != 1 || worldObjects[0].GetCreationId() != 1 || worldObjects[0].GetAssetIndex() != 1 {
+	} else if worldObjects[0].GetId() != 1 || worldObjects[0].GetCreationId() != 1 || worldObjects[0].GetAssetIndex() != 0 {
 		t.Error("World data corrupt")
 	}
 }
 
 func TestRaceInTick(t *testing.T) {
 	m := marshaller.NewMessagePackMarshaller()
-	r := room.NewRoom("t", 64, time.Hour, 0, 60, nil, 50, 30, false)
+	r := room.NewRoom("t", 64, time.Hour, 0, 60, nil, 50, 30, false, ConstructWorkingAccessorWithMockData())
 
 	cid, err := r.AddPeer("peer-uuid")
 	if err != nil {
@@ -179,7 +179,7 @@ func TestRaceInTick(t *testing.T) {
 					pkt := datatransferobjects.NewTickPacket(
 						1,
 						0, cid,
-						[]gameentities.GameObject{gameentities.NewGameObject(0, cid, 1, 1, gameentities.Vector3{}, gameentities.Vector3{})},
+						[]gameentities.GameObject{gameentities.NewGameObject(0, cid, 0, 1, gameentities.Vector3{}, gameentities.Vector3{})},
 						nil, nil,
 						[]gameentities.NetValue{},
 						[]gameentities.PersistentNetValue{},
@@ -227,7 +227,7 @@ func TestRoomTicker(t *testing.T) {
 }
 
 func passTickrate(t *testing.T, tickrate uint32) {
-	room := room.NewRoom("", 1, time.Hour, 1, tickrate, nil, 50, 30, false)
+	room := room.NewRoom("", 1, time.Hour, 1, tickrate, nil, 50, 30, false, ConstructWorkingAccessorWithMockData())
 	ticked := 0
 	wg := &sync.WaitGroup{}
 	shutdown := make(chan struct{})
@@ -259,7 +259,7 @@ func BenchmarkRoomTickColdPath(b *testing.B) {
 		mrsh: marshaller.NewMessagePackMarshaller(),
 	}
 
-	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, true) // RT is bottleneck of entire server!
+	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, true, ConstructWorkingAccessorWithMockData()) // RT is bottleneck of entire server!
 	handler := gamehandlers.NewGameTickHandler()
 	handler.Init(nil, srv, "")
 	handler.SetRoom(room, 1)
@@ -289,7 +289,7 @@ func BenchmarkRoomTickColdPathWithoutUnmarshall(b *testing.B) {
 		mrsh: marshaller.NewMessagePackMarshaller(),
 	}
 
-	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, true) // RT is bottleneck of entire server!
+	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, true, ConstructWorkingAccessorWithMockData()) // RT is bottleneck of entire server!
 	handler := gamehandlers.NewGameTickHandler()
 	handler.Init(nil, srv, "")
 	handler.SetRoom(room, 1)
@@ -301,7 +301,7 @@ func BenchmarkRoomTickColdPathWithoutUnmarshall(b *testing.B) {
 		1,
 		1,
 		1,
-		[]gameentities.GameObject{gameentities.NewGameObject(0, 1, 1, 1, gameentities.Vector3{}, gameentities.Vector3{})},
+		[]gameentities.GameObject{gameentities.NewGameObject(0, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{})},
 		[]uint32{},
 		[]uint32{},
 		[]gameentities.NetValue{},
@@ -343,7 +343,7 @@ func BenchmarkRoomTickValuesColdPath(b *testing.B) {
 		mrsh: marshaller.NewMessagePackMarshaller(),
 	}
 
-	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, false)
+	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, false, ConstructWorkingAccessorWithMockData())
 	handler := gamehandlers.NewGameTickHandler()
 	handler.Init(nil, srv, "")
 	handler.SetRoom(room, 1)
@@ -355,7 +355,7 @@ func BenchmarkRoomTickValuesColdPath(b *testing.B) {
 		1,
 		1,
 		1,
-		[]gameentities.GameObject{gameentities.NewGameObject(1, 1, 1, 1, gameentities.Vector3{}, gameentities.Vector3{})},
+		[]gameentities.GameObject{gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{})},
 		[]uint32{},
 		[]uint32{},
 		[]gameentities.NetValue{},
@@ -395,7 +395,7 @@ func BenchmarkRoomTickValuesHotPath(b *testing.B) {
 		mrsh: marshaller.NewMessagePackMarshaller(),
 	}
 
-	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, false)
+	room := room.NewRoom("room", 1, time.Hour, 1, 30, nil, 50, 30, false, ConstructWorkingAccessorWithMockData())
 	handler := gamehandlers.NewGameTickHandler()
 	handler.Init(nil, srv, "")
 	handler.SetRoom(room, 1)
@@ -407,7 +407,7 @@ func BenchmarkRoomTickValuesHotPath(b *testing.B) {
 		1,
 		1,
 		1,
-		[]gameentities.GameObject{gameentities.NewGameObject(1, 1, 1, 1, gameentities.Vector3{}, gameentities.Vector3{})},
+		[]gameentities.GameObject{gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{})},
 		[]uint32{},
 		[]uint32{},
 		[]gameentities.NetValue{},

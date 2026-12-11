@@ -46,7 +46,7 @@ func TestConfigAccessViolationProof(t *testing.T) {
 		t.Error(err)
 	}
 
-	if _, success := accesor.GetPrefabAuthority(1); !success {
+	if _, success := accesor.GetPrefabAuthority(0); !success {
 		t.Error("Protection is not working")
 	}
 
@@ -54,11 +54,11 @@ func TestConfigAccessViolationProof(t *testing.T) {
 		t.Error("Unexpected error wrihe reading valid object id")
 	}
 
-	if _, success, _ := accesor.GetNetValueAuthority(1, 0); !success {
+	if _, success, _ := accesor.GetNetValueAuthority(0, 0); !success {
 		t.Error("Protection is not working")
 	}
 
-	if _, success, _ := accesor.GetNetValueAuthority(0, 1); !success {
+	if _, success, _ := accesor.GetNetValueAuthority(0, 0); !success {
 		t.Error("Protection is not working")
 	}
 

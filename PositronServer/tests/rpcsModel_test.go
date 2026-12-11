@@ -9,10 +9,10 @@ import (
 )
 
 func TestCallNonBuffered(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte("XhelloXallghXolleh")   // hello allgh olleh WITH HEADERS
 	expectedArenaOutput := []byte("helloallgholleh") // hello allgh olleh
@@ -46,8 +46,8 @@ func TestCallNonBuffered(t *testing.T) {
 }
 
 func TestResetCalls(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte("helloallgholleh") // hello allgh olleh
 	model.PutTransientDataIncoming(arenaImitation)
@@ -65,9 +65,9 @@ func TestResetCalls(t *testing.T) {
 }
 
 func TestBufferedCall(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte("XhelloXallgh")    // hello allgh WITH HEADERS
 	expectedArenaOutput := []byte("helloallgh") // hello allgh
@@ -117,8 +117,8 @@ func TestRpcDto(t *testing.T) {
 }
 
 func TestRpcInRemovedObjects(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte("Xhello")
 	model.PutTransientDataIncoming(arenaImitation)
@@ -133,8 +133,8 @@ func TestRpcInRemovedObjects(t *testing.T) {
 }
 
 func TestRpcFromHost(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte("Xhello")
 	expectedOutputArena := "hello"
@@ -160,8 +160,8 @@ func TestRpcFromHost(t *testing.T) {
 }
 
 func TestRpcSanetizeCallBuffer(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
-	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 5, gameentities.Vector3{}, gameentities.Vector3{}), 4, 0)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
+	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 5, gameentities.Vector3{}, gameentities.Vector3{}), 4, 0, 0)
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte{0x1, 0x0, 0x5, 0x2, 0x3, 0x4}
 	model.PutTransientDataIncoming(arenaImitation)
@@ -226,7 +226,7 @@ func TestRpcSanetizeCallBuffer(t *testing.T) {
 }
 
 func TestCallRpcOnNonExistingObject(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	model := roommodels.NewRpcsModel(gom)
 	arenaImitation := []byte("helloallgholleh") // hello allgh olleh
 	model.PutTransientDataIncoming(arenaImitation)
@@ -243,7 +243,7 @@ func TestCallRpcOnNonExistingObject(t *testing.T) {
 }
 
 func TestUnsuccessfullFreshCall(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	model := roommodels.NewRpcsModel(gom)
 
 	rpcIncomingArena := []byte{0x1, 0xFF, 0xFF, 0x3, 0x4, 0x5, 0x6}
@@ -260,10 +260,10 @@ func TestUnsuccessfullFreshCall(t *testing.T) {
 }
 
 func TestLogicRaceStateBetweenCreationAndHostPreveligies(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	model := roommodels.NewRpcsModel(gom)
 
-	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, 0xFFFF, gameentities.Vector3{}, gameentities.Vector3{}), 124, 0)
+	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, 0xFFFF, gameentities.Vector3{}, gameentities.Vector3{}), 124, 0, 0)
 	addMod, _, _ := gom.GetModification()
 
 	rpcIncomingArena := []byte{0x1, 0xFF, 0xFF, 0x3, 0x4, 0x5, 0x6}
@@ -279,7 +279,7 @@ func TestLogicRaceStateBetweenCreationAndHostPreveligies(t *testing.T) {
 }
 
 func TestCreationIdCollisionBetweenDifferentClientsInSameTick(t *testing.T) {
-	gom := roommodels.NewGameObjectsModel(1, 1, true)
+	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	model := roommodels.NewRpcsModel(gom)
 
 	const sharedCreationId uint16 = 42
@@ -287,8 +287,8 @@ func TestCreationIdCollisionBetweenDifferentClientsInSameTick(t *testing.T) {
 	const secondClientId uint32 = 20
 	const hostId uint32 = 99
 
-	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, sharedCreationId, gameentities.Vector3{}, gameentities.Vector3{}), firstClientId, 0)
-	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, sharedCreationId, gameentities.Vector3{}, gameentities.Vector3{}), secondClientId, 0)
+	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, sharedCreationId, gameentities.Vector3{}, gameentities.Vector3{}), firstClientId, 0, 0)
+	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, sharedCreationId, gameentities.Vector3{}, gameentities.Vector3{}), secondClientId, 0, 0)
 
 	addMod, _, _ := gom.GetModification()
 	if len(addMod) != 2 {

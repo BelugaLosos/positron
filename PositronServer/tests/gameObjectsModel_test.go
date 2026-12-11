@@ -10,7 +10,7 @@ import (
 )
 
 func ConstructWorkingAccessorWithMockData() *authorityschemas.AuthoritySchemasAccesor {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":2}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 	accesor.ParseJson([]byte(mockJson))
 
@@ -18,8 +18,8 @@ func ConstructWorkingAccessorWithMockData() *authorityschemas.AuthoritySchemasAc
 }
 
 func TestGetGameObjects(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 	objs := model.GetGameObjects()
 
 	add, _, _ := model.GetModification()
@@ -37,9 +37,9 @@ func TestGetGameObjects(t *testing.T) {
 }
 
 func TestModifications(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0) //1
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 1, 0), gameentities.NewVector(0, 1, 0)), 1, 0) //2
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0) //1
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 1, 0), gameentities.NewVector(0, 1, 0)), 1, 0, 0) //2
 
 	persistent := model.GetGameObjects()
 
@@ -89,9 +89,9 @@ func TestModifications(t *testing.T) {
 }
 
 func TestRemoveWithHostAuthority(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0) //1
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 1, 0), gameentities.NewVector(0, 1, 0)), 1, 0) //2
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0) //1
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 1, 0), gameentities.NewVector(0, 1, 0)), 1, 0, 0) //2
 	model.ResetTempBuffers()
 
 	wasRemoved := model.TryRemoveGameObject(2, 4, 4, 1)
@@ -103,10 +103,10 @@ func TestRemoveWithHostAuthority(t *testing.T) {
 }
 
 func TestCyclicMod(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
 
 	for range 10 {
-		model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+		model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 
 		add, _, _ := model.GetModification()
 
@@ -131,8 +131,8 @@ func TestMoveWithHostAuthority(t *testing.T) {
 }
 
 func doTestMove(t *testing.T, source, host uint32) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 
 	move := make([]gameentities.Tranform, 0)
 	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 3, 3, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))))
@@ -179,8 +179,8 @@ func doTestMove(t *testing.T, source, host uint32) {
 }
 
 func TestGoReset(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 	model.ResetTempBuffers()
 
 	mod1, mod2, mod3 := model.GetModification()
@@ -191,8 +191,8 @@ func TestGoReset(t *testing.T) {
 }
 
 func TestGoRegister(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(50, 30, false)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 	model.ResetTempBuffers()
 
 	objs := model.GetGameObjects()
@@ -203,10 +203,10 @@ func TestGoRegister(t *testing.T) {
 }
 
 func TestStaticsRetransmit(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(2, 5, false)
+	model := roommodels.NewGameObjectsModel(2, 5, false, ConstructWorkingAccessorWithMockData())
 
 	for range 2 {
-		model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+		model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 	}
 
 	for i := range 30 { // emulate 1 second
@@ -225,10 +225,10 @@ func TestStaticsRetransmit(t *testing.T) {
 }
 
 func TestRetransmissionDisable(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(2, 5, true)
+	model := roommodels.NewGameObjectsModel(2, 5, true, ConstructWorkingAccessorWithMockData())
 
 	for range 2 {
-		model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0)
+		model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 	}
 
 	for range 30 { // emulate 1 second
@@ -246,8 +246,8 @@ func TestRetransmissionDisable(t *testing.T) {
 }
 
 func TestGenerationEvaluations(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(10, 10, true)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 12, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	model := roommodels.NewGameObjectsModel(10, 10, true, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 
 	model.ResetTempBuffers()
 
@@ -268,7 +268,7 @@ func TestGenerationEvaluations(t *testing.T) {
 	}
 
 	model.ResetTempBuffers()
-	model.AddGameObject(gameentities.NewGameObject(0, 2, 444, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 10)
+	model.AddGameObject(gameentities.NewGameObject(0, 2, 0, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 10)
 	model.ResetTempBuffers()
 
 	gen, has = model.ThreadUnsafeGetObjectGeneration(1)
@@ -281,7 +281,7 @@ func TestGenerationEvaluations(t *testing.T) {
 		t.Error("gen must be 0 here")
 	}
 
-	wasRemoved = model.TryRemoveGameObject(1, 0, 0, 1)
+	wasRemoved = model.TryRemoveGameObject(1, 0, 0, 15)
 
 	if !wasRemoved {
 		t.Error("remove fail")
@@ -289,8 +289,8 @@ func TestGenerationEvaluations(t *testing.T) {
 }
 
 func TestABAMoveProblem(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(10, 10, true)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 12, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	model := roommodels.NewGameObjectsModel(10, 10, true, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 
 	model.ResetTempBuffers()
 
@@ -302,10 +302,10 @@ func TestABAMoveProblem(t *testing.T) {
 
 	model.ResetTempBuffers()
 
-	model.AddGameObject(gameentities.NewGameObject(0, 2, 44, 4, gameentities.Vector3{}, gameentities.Vector3{}), 2, 10)
+	model.AddGameObject(gameentities.NewGameObject(0, 2, 0, 4, gameentities.Vector3{}, gameentities.Vector3{}), 2, 0, 10)
 
 	packet := datatransferobjects.NewGameUnreliableTickPacket(5, []gameentities.Tranform{
-		gameentities.NewTransform(gameentities.NewGameObject(1, 2, 44, 4, gameentities.NewVector(10, 10, 10), gameentities.Vector3{})),
+		gameentities.NewTransform(gameentities.NewGameObject(1, 2, 0, 4, gameentities.NewVector(10, 10, 10), gameentities.Vector3{})),
 	}, 2)
 
 	model.MoveGameObjects(packet, 0, packet.GetTick())
@@ -318,8 +318,8 @@ func TestABAMoveProblem(t *testing.T) {
 }
 
 func TestABATransferProblem(t *testing.T) {
-	model := roommodels.NewGameObjectsModel(10, 10, true)
-	model.AddGameObject(gameentities.NewGameObject(0, 1, 12, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0)
+	model := roommodels.NewGameObjectsModel(10, 10, true, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 
 	model.ResetTempBuffers()
 
@@ -330,10 +330,10 @@ func TestABATransferProblem(t *testing.T) {
 	}
 
 	model.ResetTempBuffers()
-	model.AddGameObject(gameentities.NewGameObject(0, 2, 44, 4, gameentities.Vector3{}, gameentities.Vector3{}), 2, 11)
+	model.AddGameObject(gameentities.NewGameObject(0, 2, 0, 4, gameentities.Vector3{}, gameentities.Vector3{}), 2, 0, 11)
 	model.ResetTempBuffers()
 
-	model.TransferObjectsOwnershipToTargetClient([]uint32{1}, 5, 6)
+	model.TransferObjectsOwnershipToTargetClient([]uint32{1}, 5, 0, 6)
 
 	_, _, transfer := model.GetModification()
 
@@ -343,7 +343,7 @@ func TestABATransferProblem(t *testing.T) {
 
 	model.ResetTempBuffers()
 
-	model.TransferObjectsOwnershipToTargetClient([]uint32{1}, 15, 30)
+	model.TransferObjectsOwnershipToTargetClient([]uint32{1}, 15, 0, 30)
 
 	_, _, transfer = model.GetModification()
 
