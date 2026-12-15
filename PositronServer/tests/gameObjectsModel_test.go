@@ -10,7 +10,7 @@ import (
 )
 
 func ConstructWorkingAccessorWithMockData() *authorityschemas.AuthoritySchemasAccesor {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":2}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":2},{"_auhority":1},{"_auhority":0}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 	accesor.ParseJson([]byte(mockJson))
 

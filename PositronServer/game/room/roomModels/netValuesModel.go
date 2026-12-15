@@ -4,10 +4,12 @@ import (
 	"log"
 	gameentities "positron/game/gameEntities"
 	"positron/internal/arena"
+	authorityschemas "positron/internal/authoritySchemas"
 )
 
 type NetValuesModel struct {
-	gameObjectsModel ReadOnlyGameObjectsModel
+	gameObjectsModel         ReadOnlyGameObjectsModel
+	authoritySchemasAccessor *authorityschemas.AuthoritySchemasAccesor
 
 	worldFlatContainer    []gameentities.NetValue
 	worldFlatFreeIdsStack []uint32
@@ -24,9 +26,10 @@ type NetValuesModel struct {
 	incomingTransientArena *arena.TransientArena
 }
 
-func NewNetValuesModel(gameObjectsModel ReadOnlyGameObjectsModel) *NetValuesModel {
+func NewNetValuesModel(gameObjectsModel ReadOnlyGameObjectsModel, asa *authorityschemas.AuthoritySchemasAccesor) *NetValuesModel {
 	return &NetValuesModel{
 		gameObjectsModel:            gameObjectsModel,
+		authoritySchemasAccessor:    asa,
 		worldFlatContainer:          make([]gameentities.NetValue, 0, 256),
 		worldFlatFreeIdsStack:       make([]uint32, 0, 256),
 		lastId:                      0,
@@ -73,7 +76,23 @@ func (n *NetValuesModel) AddValue(incoming gameentities.NetValue, attemptorId ui
 		return
 	}
 
-	if owner, isExisted := n.gameObjectsModel.ThreadUnsafeGetObjectOwner(incoming.GetParentObjectId()); (owner != attemptorId && attemptorId != actualHost) || !isExisted {
+	owner, assetIndex, isExisted := n.gameObjectsModel.ThreadUnsafeGetObjectOwnerAndAssetIndex(incoming.GetParentObjectId())
+
+	if !isExisted {
+		return
+	}
+
+	schema, hasShcema, _ := n.authoritySchemasAccessor.GetNetValueAuthority(assetIndex, incoming.GetValueId())
+
+	if !hasShcema {
+		return
+	}
+
+	if schema.NetValueChangesAuthority == authorityschemas.NET_VALUE_OWNER && attemptorId != owner {
+		return
+	}
+
+	if schema.NetValueChangesAuthority == authorityschemas.NET_VALUE_HOST && attemptorId != actualHost {
 		return
 	}
 
@@ -115,7 +134,7 @@ func (n *NetValuesModel) ModifyValue(incoming gameentities.PersistentNetValue, a
 		return
 	}
 
-	owner, isExists := n.gameObjectsModel.ThreadUnsafeGetObjectOwner(local.GetParentObjectId())
+	owner, assetIndex, isExists := n.gameObjectsModel.ThreadUnsafeGetObjectOwnerAndAssetIndex(local.GetParentObjectId())
 
 	if !isExists {
 		return
@@ -125,7 +144,17 @@ func (n *NetValuesModel) ModifyValue(incoming gameentities.PersistentNetValue, a
 		return
 	}
 
-	if owner != attemptorClientId && attemptorClientId != actualHost {
+	schema, hasShcema, _ := n.authoritySchemasAccessor.GetNetValueAuthority(assetIndex, local.GetValueId())
+
+	if !hasShcema {
+		return
+	}
+
+	if schema.NetValueChangesAuthority == authorityschemas.NET_VALUE_OWNER && attemptorClientId != owner {
+		return
+	}
+
+	if schema.NetValueChangesAuthority == authorityschemas.NET_VALUE_HOST && attemptorClientId != actualHost {
 		return
 	}
 

@@ -33,6 +33,7 @@ type GameObjectsModel struct {
 
 type ReadOnlyGameObjectsModel interface {
 	ThreadUnsafeGetObjectOwner(objectId uint32) (uint32, bool)
+	ThreadUnsafeGetObjectOwnerAndAssetIndex(objectId uint32) (uint32, uint16, bool)
 	ThreadUnsafeGetObjectGeneration(objectId uint32) (uint32, bool)
 }
 
@@ -301,6 +302,20 @@ func (g *GameObjectsModel) ThreadUnsafeGetObjectOwner(objectId uint32) (uint32, 
 	}
 
 	return obj.GetOwnerId(), true
+}
+
+func (g *GameObjectsModel) ThreadUnsafeGetObjectOwnerAndAssetIndex(objectId uint32) (uint32, uint16, bool) {
+	if int64(objectId) >= int64(len(g.flatObjectsContainer)) {
+		return 0, 0, false
+	}
+
+	obj := g.flatObjectsContainer[objectId]
+
+	if obj.GetId() == 0 {
+		return 0, 0, false
+	}
+
+	return obj.GetOwnerId(), obj.GetAssetIndex(), true
 }
 
 func (g *GameObjectsModel) ThreadUnsafeGetObjectGeneration(objectId uint32) (uint32, bool) {
