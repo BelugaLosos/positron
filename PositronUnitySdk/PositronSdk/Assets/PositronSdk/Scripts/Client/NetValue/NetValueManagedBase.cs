@@ -27,17 +27,19 @@ namespace Positron.Client.NetValues
 
             set
             {
-                if(Authority == NetValueAuthority.Host && !_predictable && PositronFacade.World.LocalClientId != PositronFacade.World.HostId)
+                if(Authority == NetValueAuthority.Host && !_predictable && PositronFacade.World.LocalClientId != PositronFacade.World.HostId) // old authority can brake current model
                 {
                     Debug.LogError("Attempt access non-predictable host value not being a host");
                     return;
                 }
 
-                if (!_carrier.IsMine && PositronFacade.World.LocalClientId != PositronFacade.World.HostId)
+                if (!_carrier.IsMine && PositronFacade.World.LocalClientId != PositronFacade.World.HostId) // old authority can brake current model
                 {
                     Debug.LogError("Attempt to change non-predictable foreign value not being a host");
                     return;
                 }
+
+                //TODO: Rewrite to actual
 
                 _value = value;
 
