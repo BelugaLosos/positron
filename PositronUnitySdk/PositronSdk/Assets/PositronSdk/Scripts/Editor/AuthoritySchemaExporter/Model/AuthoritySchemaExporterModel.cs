@@ -25,7 +25,14 @@ namespace Positron.Editor.AuthoritySchemaExporter
 
             for (ushort i = 0; i < prefabs.Length; i++) 
             {
-                prefabSchema[i] = new(prefabs[i].SpawnAuthority, prefabs[i].DestroyAuthority, prefabs[i].OwnershipTransferAuthority);
+                prefabSchema[i] = new
+                    (
+                        prefabs[i].SpawnAuthority, 
+                        prefabs[i].DestroyAuthority, 
+                        prefabs[i].OwnershipTransferAuthority,
+                        prefabs[i].MoveAuthority,
+                        prefabs[i].DoDestroyAfterOwnerQuit
+                    );
             }
 
             return prefabSchema;

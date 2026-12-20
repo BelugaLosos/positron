@@ -4,7 +4,6 @@ using Positron.Client.Mono.Syncers.Interface;
 using Positron.Client.NetValues;
 using Positron.Client.NetworkPrefabsAuthorities;
 using Positron.Client.Rpc;
-using Positron.Editor.AuthoritySchemaExporter.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +17,8 @@ namespace Positron.Client.Mono
         [SerializeField] private PrefabSpawnAuthority _spawbAuthority;
         [SerializeField] private PrefabOwnershipAuthority _ownershipTransferAuthority = PrefabOwnershipAuthority.Any;
         [SerializeField] private PrefabDestroyAuthority _destroyAuthority;
+        [SerializeField] private PrefabMoveAuthority _moveAuthority = PrefabMoveAuthority.Client;
+        [SerializeField] private bool _doDestroyAfterOwnerQuit;
 
         [Space]
 
@@ -33,7 +34,7 @@ namespace Positron.Client.Mono
         private bool _activityStateInited;
 
         public ushort CreationId { get; private set; }
-        public ushort ConstantCreationId { get; private set; } // like CreationID but it is permanent and don`t sets to 0 when itits globally
+        public ushort ConstantCreationId { get; private set; } // like CreationID but it is permanent and don`t sets to 0 when it inits globally
         public uint ObjectId { get; private set; }
         public ushort SubObjectId { get; private set; }
         public uint OwnerClientId { get; private set; }
@@ -46,6 +47,8 @@ namespace Positron.Client.Mono
         public PrefabSpawnAuthority SpawnAuthority => _spawbAuthority;
         public PrefabOwnershipAuthority OwnershipTransferAuthority => _ownershipTransferAuthority;
         public PrefabDestroyAuthority DestroyAuthority => _destroyAuthority;
+        public PrefabMoveAuthority MoveAuthority => _moveAuthority;
+        public bool DoDestroyAfterOwnerQuit => _doDestroyAfterOwnerQuit;
 
         public event Action<PositronNetworkIdentity> completeInitialize;
         public event Action completeInitWithEmptyCallback;

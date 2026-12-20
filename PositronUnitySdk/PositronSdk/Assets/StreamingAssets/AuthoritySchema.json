@@ -3,7 +3,9 @@
         {
             "_spawnAuthority": 0,
             "_destroyAuthority": 0,
-            "_ownershipAuthority": 2
+            "_ownershipAuthority": 2,
+            "_prefabMoveAuthority": 0,
+            "_doDestroyAfterOwnerQuit": false
         }
     ],
     "_netValuesAuthoritySchemas": [

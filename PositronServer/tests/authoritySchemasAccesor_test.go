@@ -6,7 +6,7 @@ import (
 )
 
 func TestParsingJson(t *testing.T) {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2,"_prefabMoveAuthority":1,"_doDestroyAfterOwnerQuit":true}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 
 	if err := accesor.ParseJson([]byte(mockJson)); err != nil {
@@ -25,7 +25,7 @@ func TestParsingJson(t *testing.T) {
 		t.Errorf("data corrupted")
 	}
 
-	if scheme, success := accesor.GetPrefabAuthority(0); !success || scheme.SpawnAuthoruty != 2 || scheme.DestroyAuthority != 1 || scheme.OwnershipTransferAuthority != 2 {
+	if scheme, success := accesor.GetPrefabAuthority(0); !success || scheme.SpawnAuthoruty != 2 || scheme.DestroyAuthority != 1 || scheme.OwnershipTransferAuthority != 2 || scheme.MoveAuthority != 1 || scheme.DoDestroyAfterOwnerQuit != true {
 		t.Errorf("Object authority data corrupted %v", scheme)
 	}
 
@@ -39,7 +39,7 @@ func TestParsingJson(t *testing.T) {
 }
 
 func TestConfigAccessViolationProof(t *testing.T) {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 2,"_destroyAuthority": 1,"_ownershipAuthority":2,"_prefabMoveAuthority":1,"_doDestroyAfterOwnerQuit":true}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":1}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 
 	if err := accesor.ParseJson([]byte(mockJson)); err != nil {

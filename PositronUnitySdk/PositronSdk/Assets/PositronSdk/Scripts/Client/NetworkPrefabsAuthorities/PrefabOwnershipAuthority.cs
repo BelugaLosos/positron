@@ -1,4 +1,4 @@
-namespace Positron.Editor.AuthoritySchemaExporter.Data
+namespace Positron.Client.NetworkPrefabsAuthorities
 {
     public enum PrefabOwnershipAuthority : byte
     {
