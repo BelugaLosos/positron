@@ -27,19 +27,21 @@ namespace Positron.Client.NetValues
 
             set
             {
-                if(Authority == NetValueAuthority.Host && !_predictable && PositronFacade.World.LocalClientId != PositronFacade.World.HostId) // old authority can brake current model
+                if (Authority == NetValueAuthority.Owner && !_carrier.IsMine)
+                {
+                    Debug.LogError("Vialotion attempt on value", _carrier.gameObject);
+                    return;
+                }
+
+                if (Authority == NetValueAuthority.Host && 
+                    PositronFacade.World.LocalClientId != PositronFacade.World.HostId && 
+                    !_predictable && !_carrier.IsMine)
                 {
                     Debug.LogError("Attempt access non-predictable host value not being a host");
                     return;
                 }
 
-                if (!_carrier.IsMine && PositronFacade.World.LocalClientId != PositronFacade.World.HostId) // old authority can brake current model
-                {
-                    Debug.LogError("Attempt to change non-predictable foreign value not being a host");
-                    return;
-                }
-
-                //TODO: Rewrite to actual
+                // add comparison here _value == value; but with comparer
 
                 _value = value;
 
