@@ -105,15 +105,28 @@ func (g *GameObjectsModel) MoveGameObjects(movingPacket *datatransferobjects.Gam
 			continue
 		}
 
+		scheman, isSchemaExists := g.authoritySchemasAccessor.GetPrefabAuthority(gameObjectCopy.GetAssetIndex())
+
+		if !isSchemaExists {
+			continue
+		}
+
+		if scheman.MoveAuthority == authorityschemas.PREFAB_MOVE_CLIENT && gameObjectCopy.GetOwnerId() != source {
+			continue
+		}
+
+		if scheman.MoveAuthority == authorityschemas.PREFAB_MOVE_HOST && source != actualHost {
+			continue
+		}
+
 		if gameObjectCopy.GetLastCreationOrRemoveTick() > attemptorsTick {
 			continue
 		}
 
 		localTransformCopy := g.flatTransformsContainer[gameObjectCopy.GetId()]
 
-		if (gameObjectCopy.GetOwnerId() == source || source == actualHost) &&
-			(util.PointsDistance(position.GetPosition(), gameObjectCopy.GetPosition()) > POSITION_DELTA_TO_SYNC ||
-				util.RotationBetweenEulerAngles(position.GetRotation(), gameObjectCopy.GetRotation()) > ROTATION_DELTA_TO_SYNC) {
+		if util.PointsDistance(position.GetPosition(), gameObjectCopy.GetPosition()) > POSITION_DELTA_TO_SYNC ||
+			util.RotationBetweenEulerAngles(position.GetRotation(), gameObjectCopy.GetRotation()) > ROTATION_DELTA_TO_SYNC {
 
 			gameObjectCopy.Move(position.GetPosition(), position.GetRotation())
 			localTransformCopy.Move(position.GetPosition(), position.GetRotation())

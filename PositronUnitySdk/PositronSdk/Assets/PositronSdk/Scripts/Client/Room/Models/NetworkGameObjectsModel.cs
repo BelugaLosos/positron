@@ -339,7 +339,7 @@ namespace Positron.Client.Room.Models
                     continue;
                 }
 
-                if (!networkObjectPair.Value.IsMine)
+                if (!networkObjectPair.Value.IsCanBeMovedByLocalClient)
                 {
                     continue;
                 }

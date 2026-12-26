@@ -123,24 +123,34 @@ func TestCyclicMod(t *testing.T) {
 }
 
 func TestMove(t *testing.T) {
-	doTestMove(t, 1, 0)
+	doTestMove(t, 1, 0, 1)
 }
 
 func TestMoveWithHostAuthority(t *testing.T) {
-	doTestMove(t, 2, 2)
+	doTestMove(t, 2, 2, 0)
 }
 
-func doTestMove(t *testing.T, source, host uint32) {
+func doTestMove(t *testing.T, source, host uint32, expectedLen int) {
 	model := roommodels.NewGameObjectsModel(50, 30, false, ConstructWorkingAccessorWithMockData())
 	model.AddGameObject(gameentities.NewGameObject(0, 1, 0, 0, gameentities.NewVector(0, 0, 0), gameentities.NewVector(0, 0, 0)), 1, 0, 0)
 
 	move := make([]gameentities.Tranform, 0)
-	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 3, 3, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))))
+	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 0, 3, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))))
 
 	movePacket := datatransferobjects.NewGameUnreliableTickPacket(0, move, source)
 	model.MoveGameObjects(movePacket, host, 1)
 
 	mod := model.GetPositionMod()
+
+	if len(mod) != expectedLen {
+		t.Error("Non expected len")
+		return
+	}
+
+	if len(mod) == 0 && expectedLen == 0 {
+		return
+	}
+
 	pos := mod[0].GetPosition()
 	rot := mod[0].GetRotation()
 
@@ -152,7 +162,7 @@ func doTestMove(t *testing.T, source, host uint32) {
 	model.ResetTempBuffers()
 
 	move = make([]gameentities.Tranform, 0)
-	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 3, 3, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))))
+	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 0, 3, gameentities.NewVector(1, 1, 1), gameentities.NewVector(1, 1, 1))))
 
 	movePacket = datatransferobjects.NewGameUnreliableTickPacket(0, move, 1)
 	model.MoveGameObjects(movePacket, 0, 1)
@@ -166,7 +176,7 @@ func doTestMove(t *testing.T, source, host uint32) {
 	model.ResetTempBuffers()
 
 	move = make([]gameentities.Tranform, 0)
-	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 3, 3, gameentities.NewVector(1, 2, 1), gameentities.NewVector(1, 2, 1))))
+	move = append(move, gameentities.NewTransform(gameentities.NewGameObject(1, 1, 0, 3, gameentities.NewVector(1, 2, 1), gameentities.NewVector(1, 2, 1))))
 
 	movePacket = datatransferobjects.NewGameUnreliableTickPacket(0, move, 1)
 	model.MoveGameObjects(movePacket, 0, 1)

@@ -7,7 +7,7 @@ namespace Positron.Client.Mono.Syncers
 {
     [RequireComponent(typeof(PositronNetworkIdentity))]
     [DisallowMultipleComponent]
-    public class PositronTransformSync : MonoBehaviour, IPositronSyncer
+    public sealed class PositronTransformSync : MonoBehaviour, IPositronSyncer
     {
         private PositronNetworkIdentity _identity;
         private List<TransformSnapshot> _snapshotsBuffer = new();
@@ -44,7 +44,7 @@ namespace Positron.Client.Mono.Syncers
 
         private void Update()
         {
-            if (_identity.IsMine)
+            if (_identity.IsCanBeMovedByLocalClient)
             {
                 RecordCurrentTransform();
                 return;

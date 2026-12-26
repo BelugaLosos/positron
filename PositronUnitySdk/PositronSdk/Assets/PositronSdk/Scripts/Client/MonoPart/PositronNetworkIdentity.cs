@@ -49,6 +49,7 @@ namespace Positron.Client.Mono
         public PrefabDestroyAuthority DestroyAuthority => _destroyAuthority;
         public PrefabMoveAuthority MoveAuthority => _moveAuthority;
         public bool DoDestroyAfterOwnerQuit => _doDestroyAfterOwnerQuit;
+        public bool IsCanBeMovedByLocalClient => _moveAuthority == PrefabMoveAuthority.Client && IsMine;
 
         public event Action<PositronNetworkIdentity> completeInitialize;
         public event Action completeInitWithEmptyCallback;
