@@ -5,7 +5,7 @@
             "_destroyAuthority": 0,
             "_ownershipAuthority": 2,
             "_prefabMoveAuthority": 0,
-            "_doDestroyAfterOwnerQuit": false
+            "_doDestroyAfterOwnerQuit": true
         }
     ],
     "_netValuesAuthoritySchemas": [

@@ -10,7 +10,7 @@ import (
 )
 
 func ConstructWorkingAccessorWithMockData() *authorityschemas.AuthoritySchemasAccesor {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2,"_prefabMoveAuthority":0,"_doDestroyAfterOwnerQuit":false}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":2},{"_auhority":1},{"_auhority":0}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2,"_prefabMoveAuthority":0,"_doDestroyAfterOwnerQuit":false},{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2,"_prefabMoveAuthority":0,"_doDestroyAfterOwnerQuit":true}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":2},{"_auhority":1},{"_auhority":0}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 	accesor.ParseJson([]byte(mockJson))
 
@@ -52,7 +52,7 @@ func TestModifications(t *testing.T) {
 	}
 
 	model.TryRemoveGameObject(1, 1, 0, 1)
-	model.TransferObjectsFromClientToHost(1, 0)
+	model.ProcessObjectsOwnedByDisconnectedPeer(1, 0, 1)
 
 	add, remove, transfer := model.GetModification()
 
@@ -359,5 +359,24 @@ func TestABATransferProblem(t *testing.T) {
 
 	if len(transfer) != 2 || transfer[0] != 15 || transfer[1] != 1 {
 		t.Error("valid transfer suddenly failed")
+	}
+}
+
+func TestAutomiaticPostExitDeletion(t *testing.T) {
+	model := roommodels.NewGameObjectsModel(10, 10, true, ConstructWorkingAccessorWithMockData())
+	model.AddGameObject(gameentities.NewGameObject(0, 1, 1, 2, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
+
+	model.ResetTempBuffers()
+
+	removed := model.ProcessObjectsOwnedByDisconnectedPeer(1, 0, 1)
+
+	if len(removed) != 1 {
+		t.Error("non removed but must")
+	}
+
+	add, rm, tr := model.GetModification()
+
+	if len(add) != 0 || len(rm) != 1 || len(tr) != 0 {
+		t.Errorf("%v %v %v", len(add), len(rm), len(tr))
 	}
 }

@@ -197,8 +197,7 @@ func (r *Room) ProcessTick(packet *datatransferobjects.GameTickPacket, netValues
 		wasRemoved := r.gameObjectsModel.TryRemoveGameObject(removingObj, attemptor, r.hostIndex, currentTick)
 
 		if wasRemoved {
-			r.netValuesModel.RemoveAllValuesFromObject(removingObj)
-			r.rpcsModel.SanetizeBufferedCalls(removingObj)
+			r.sanetizeBindingsToRempvedObjectId(removingObj)
 		}
 	}
 
@@ -342,18 +341,14 @@ func (r *Room) RemovePeer(uuid string) {
 		r.peerUuids = append(r.peerUuids, currentUuid)
 	}
 
-	r.gameObjectsModel.TransferObjectsFromClientToHost(removedPeer, r.hostIndex)
+	removed := r.gameObjectsModel.ProcessObjectsOwnedByDisconnectedPeer(removedPeer, r.hostIndex, r.clock.GetTicksAmountSinceStartup())
+
+	for i := range removed {
+		r.sanetizeBindingsToRempvedObjectId(removed[i])
+	}
 }
 
-func (r *Room) GetTransportIdOfPeer(peer uint32) (string, error) {
-	r.mutex.RLock()
-	defer r.mutex.RUnlock()
-
-	peerTransportUuid, hasPeer := r.connectedPeers[peer]
-
-	if !hasPeer {
-		return "", errors.New("Not finded peer")
-	}
-
-	return peerTransportUuid, nil
+func (r *Room) sanetizeBindingsToRempvedObjectId(oid uint32) {
+	r.netValuesModel.RemoveAllValuesFromObject(oid)
+	r.rpcsModel.SanetizeBufferedCalls(oid)
 }

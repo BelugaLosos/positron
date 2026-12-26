@@ -21,10 +21,11 @@ type GameObjectsModel struct {
 	lastId             uint32
 	currntObjectsCount int
 
-	addCache      []gameentities.GameObject
-	moveCache     []gameentities.Tranform
-	removeCache   []uint32
-	transferCache []uint32
+	addCache                   []gameentities.GameObject
+	moveCache                  []gameentities.Tranform
+	removeCache                []uint32
+	transferCache              []uint32
+	internallyRemovedObjectIds []uint32
 
 	staticRetransmissionsPerTickLimit int
 	staticScoreToRetransmitThrashold  int
@@ -58,6 +59,7 @@ func NewGameObjectsModel(rtLinmit, rtThrashold int, rtForceDisable bool, schemas
 		moveCache:                         make([]gameentities.Tranform, 0, 32),
 		removeCache:                       make([]uint32, 0, 32),
 		transferCache:                     make([]uint32, 0, 32),
+		internallyRemovedObjectIds:        make([]uint32, 0, 32),
 		staticRetransmissionsPerTickLimit: rtLinmit,
 		staticScoreToRetransmitThrashold:  rtThrashold,
 		isRetransmissionForceDisabled:     rtForceDisable,
@@ -237,21 +239,14 @@ func (g *GameObjectsModel) TryRemoveGameObject(id, attemptor, actualHost, curren
 		return false
 	}
 
-	g.removeCache = append(g.removeCache, id)
-	g.freedIds = append(g.freedIds, id)
-
-	g.defaultEmptyObject.SetRecentTick(currentTick)
-	g.defaultEmptyTransform.UpdateLastTick(currentTick)
-
-	g.flatObjectsContainer[id] = g.defaultEmptyObject
-	g.flatTransformsContainer[id] = g.defaultEmptyTransform
-
-	g.currntObjectsCount--
+	g.unsafeRemoveObject(id, currentTick)
 
 	return true
 }
 
-func (g *GameObjectsModel) TransferObjectsFromClientToHost(clientId uint32, actualHost uint32) {
+func (g *GameObjectsModel) ProcessObjectsOwnedByDisconnectedPeer(clientId, actualHost, currTick uint32) []uint32 {
+	g.internallyRemovedObjectIds = g.internallyRemovedObjectIds[:0]
+
 	for i := range g.flatObjectsContainer {
 		if g.flatObjectsContainer[i].GetId() == 0 {
 			continue
@@ -260,10 +255,19 @@ func (g *GameObjectsModel) TransferObjectsFromClientToHost(clientId uint32, actu
 		gameObject := g.flatObjectsContainer[i]
 
 		if gameObject.GetOwnerId() == clientId {
-			gameObject.SetIdAndOnwer(gameObject.GetId(), actualHost)
-			g.addToTempTransferAndWriteCont(gameObject, actualHost)
+			schema, _ := g.authoritySchemasAccessor.GetPrefabAuthority(gameObject.GetAssetIndex())
+
+			if schema.DoDestroyAfterOwnerQuit {
+				g.unsafeRemoveObject(gameObject.GetId(), currTick)
+				g.internallyRemovedObjectIds = append(g.internallyRemovedObjectIds, gameObject.GetId())
+			} else {
+				gameObject.SetIdAndOnwer(gameObject.GetId(), actualHost)
+				g.addToTempTransferAndWriteCont(gameObject, actualHost)
+			}
 		}
 	}
+
+	return g.internallyRemovedObjectIds
 }
 
 func (g *GameObjectsModel) TransferObjectsOwnershipToTargetClient(requestedTransfer []uint32, newOwner, actualHost, requesterTick uint32) {
@@ -396,4 +400,17 @@ func (g *GameObjectsModel) buildWorldCache() {
 			g.worldCache = append(g.worldCache, obj)
 		}
 	}
+}
+
+func (g *GameObjectsModel) unsafeRemoveObject(id, currentTick uint32) {
+	g.removeCache = append(g.removeCache, id)
+	g.freedIds = append(g.freedIds, id)
+
+	g.defaultEmptyObject.SetRecentTick(currentTick)
+	g.defaultEmptyTransform.UpdateLastTick(currentTick)
+
+	g.flatObjectsContainer[id] = g.defaultEmptyObject
+	g.flatTransformsContainer[id] = g.defaultEmptyTransform
+
+	g.currntObjectsCount--
 }
