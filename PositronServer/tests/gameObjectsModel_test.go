@@ -10,7 +10,53 @@ import (
 )
 
 func ConstructWorkingAccessorWithMockData() *authorityschemas.AuthoritySchemasAccesor {
-	mockJson := `{"_prefabsAuthoritySchemas":[{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2,"_prefabMoveAuthority":0,"_doDestroyAfterOwnerQuit":false},{"_spawnAuthority": 0,"_destroyAuthority": 0,"_ownershipAuthority":2,"_prefabMoveAuthority":0,"_doDestroyAfterOwnerQuit":true}],"_netValuesAuthoritySchemas":[{"_netValuesOfObject":[{"_auhority":2},{"_auhority":1},{"_auhority":0}]}],"_rpcAuthoritySchema":[{"_isUsed": true,"_rpcTarget": 2,"_rpcSource": 1}]}`
+	mockJson := `
+	{
+		"_prefabsAuthoritySchemas":[
+			{
+				"_spawnAuthority": 0,
+				"_destroyAuthority": 0,
+				"_ownershipAuthority":2,
+				"_prefabMoveAuthority":0,
+				"_doDestroyAfterOwnerQuit":false
+			},
+			
+			{
+				"_spawnAuthority": 0,
+				"_destroyAuthority": 0,
+				"_ownershipAuthority":2,
+				"_prefabMoveAuthority":0,
+				"_doDestroyAfterOwnerQuit":true
+			}
+		],
+		
+		"_netValuesAuthoritySchemas":[
+			{
+				"_netValuesOfObject":[
+					{"_auhority":2},
+					{"_auhority":1},
+					{"_auhority":0}
+				]
+			}
+		],
+		
+		"_rpcAuthoritySchema":[
+			{"_isUsed":true,"_rpcTarget":0,"_rpcSource":0}, 
+			{"_isUsed":true,"_rpcTarget":0,"_rpcSource":1},
+			{"_isUsed":true,"_rpcTarget":0,"_rpcSource":2},
+
+			{"_isUsed":true,"_rpcTarget":0,"_rpcSource":0},
+			{"_isUsed":true,"_rpcTarget":1,"_rpcSource":0},
+			{"_isUsed":true,"_rpcTarget":2,"_rpcSource":0},
+			{"_isUsed":true,"_rpcTarget":3,"_rpcSource":0},
+			{"_isUsed":true,"_rpcTarget":4,"_rpcSource":0},
+			{"_isUsed":true,"_rpcTarget":5,"_rpcSource":0},
+			{"_isUsed":true,"_rpcTarget":6,"_rpcSource":0},
+
+			{"_isUsed":true,"_rpcTarget":255,"_rpcSource":0}
+		]
+	}`
+
 	accesor := authorityschemas.NewAuthoritySchemasAccesor()
 	accesor.ParseJson([]byte(mockJson))
 

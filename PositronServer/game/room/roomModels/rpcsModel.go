@@ -5,10 +5,12 @@ import (
 	gameentities "positron/game/gameEntities"
 	eventtypes "positron/game/gameHandlers/eventTypes"
 	"positron/internal/arena"
+	authorityschemas "positron/internal/authoritySchemas"
 )
 
 type RpcsModel struct {
-	gameObjectsModel ReadOnlyGameObjectsModel
+	gameObjectsModel        ReadOnlyGameObjectsModel
+	authoritySchemaAccessor *authorityschemas.AuthoritySchemasAccesor
 
 	cachedRpcs               []gameentities.RpcCall
 	cachedRpcsTransientArena *arena.TransientArena
@@ -19,9 +21,10 @@ type RpcsModel struct {
 	incomingCallBufferTransientArena *arena.TransientArena
 }
 
-func NewRpcsModel(gameObjectsModel ReadOnlyGameObjectsModel) *RpcsModel {
+func NewRpcsModel(gameObjectsModel ReadOnlyGameObjectsModel, schemaAccessor *authorityschemas.AuthoritySchemasAccesor) *RpcsModel {
 	return &RpcsModel{
 		gameObjectsModel:                 gameObjectsModel,
+		authoritySchemaAccessor:          schemaAccessor,
 		cachedRpcs:                       make([]gameentities.RpcCall, 0, 16),
 		cachedRpcsTransientArena:         arena.NewTransfientArena(),
 		callBuffer:                       make([]gameentities.RpcCall, 0, 16),
@@ -52,6 +55,20 @@ func (r *RpcsModel) Call(call gameentities.RpcCall, gameObjectsAddMod []gameenti
 	owner, isExists := r.gameObjectsModel.ThreadUnsafeGetObjectOwner(call.GetObjectId())
 
 	if isExists && (owner != attemptorId && actualHost != attemptorId) {
+		return
+	}
+
+	schema, isSchemaExists := r.authoritySchemaAccessor.GetRpcAuthority(call.GetMethodId())
+
+	if !isSchemaExists {
+		return
+	}
+
+	if schema.RpcSource == eventtypes.RPC_SOURCE_OWNER && attemptorId != owner {
+		return
+	}
+
+	if schema.RpcSource == eventtypes.RPC_SOURCE_HOST && attemptorId != actualHost {
 		return
 	}
 
@@ -107,7 +124,7 @@ func (r *RpcsModel) Call(call gameentities.RpcCall, gameObjectsAddMod []gameenti
 
 	r.callBuffer = append(r.callBuffer, call)
 
-	target := call.GetRpcType()
+	target := schema.RpcTarget
 
 	if target == eventtypes.RPC_ALL_CACHED || target == eventtypes.RPC_OTHERS_CACHED {
 		cachePtr := r.cachedRpcsTransientArena.Alloc(payload)

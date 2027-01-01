@@ -49,6 +49,8 @@ MonoBehaviour:
   _spawbAuthority: 0
   _ownershipTransferAuthority: 2
   _destroyAuthority: 0
+  _moveAuthority: 0
+  _doDestroyAfterOwnerQuit: 0
   _trackedSubObjects: []
   _trackedNetValueCarriersObjects: []
 --- !u!114 &1795357712555423999
@@ -321,6 +323,8 @@ MonoBehaviour:
   _spawbAuthority: 0
   _ownershipTransferAuthority: 2
   _destroyAuthority: 0
+  _moveAuthority: 0
+  _doDestroyAfterOwnerQuit: 0
   _trackedSubObjects:
   - {fileID: 2716522895302064501}
   _trackedNetValueCarriersObjects: []
@@ -372,6 +376,8 @@ MonoBehaviour:
   _spawbAuthority: 0
   _ownershipTransferAuthority: 2
   _destroyAuthority: 0
+  _moveAuthority: 0
+  _doDestroyAfterOwnerQuit: 0
   _trackedSubObjects: []
   _trackedNetValueCarriersObjects:
   - {fileID: 5074407420399820349}
@@ -658,6 +664,8 @@ MonoBehaviour:
   _spawbAuthority: 0
   _ownershipTransferAuthority: 2
   _destroyAuthority: 0
+  _moveAuthority: 0
+  _doDestroyAfterOwnerQuit: 0
   _trackedSubObjects:
   - {fileID: 7233622195225436279}
   - {fileID: 2716522895302064501}

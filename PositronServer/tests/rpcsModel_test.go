@@ -13,7 +13,7 @@ func TestCallNonBuffered(t *testing.T) {
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte("XhelloXallghXolleh")   // hello allgh olleh WITH HEADERS
 	expectedArenaOutput := []byte("helloallgholleh") // hello allgh olleh
 	model.PutTransientDataIncoming(arenaImitation)
@@ -22,17 +22,17 @@ func TestCallNonBuffered(t *testing.T) {
 
 	addMod := []gameentities.GameObject{}
 
-	model.Call(gameentities.NewRpcCall(0, 6, 1, 4, 9, eventtypes.RPC_ALL, 5), addMod, 1, 0, 0)
-	model.Call(gameentities.NewRpcCall(6, 6, 2, 5, 10, eventtypes.RPC_OTHERS, 6), addMod, 1, 0, 0)
-	model.Call(gameentities.NewRpcCall(12, 6, 3, 6, 11, eventtypes.RPC_TARGET, 7), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 1, 4, 9, eventtypes.RPC_ALL, 3), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(6, 6, 2, 5, 10, eventtypes.RPC_OTHERS, 4), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(12, 6, 3, 6, 11, eventtypes.RPC_TARGET, 5), addMod, 1, 0, 0)
 
 	modMeta, modArena := model.GetCurrentCallBuffer()
 	buffered, bufferedArena := model.GetCachedRpcs()
 
 	if len(modMeta) != 3 ||
-		modMeta[0] != gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL, 5) ||
-		modMeta[1] != gameentities.NewRpcCall(5, 5, 2, 5, 10, eventtypes.RPC_OTHERS, 6) ||
-		modMeta[2] != gameentities.NewRpcCall(10, 5, 3, 6, 11, eventtypes.RPC_TARGET, 7) {
+		modMeta[0] != gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL, 3) ||
+		modMeta[1] != gameentities.NewRpcCall(5, 5, 2, 5, 10, eventtypes.RPC_OTHERS, 4) ||
+		modMeta[2] != gameentities.NewRpcCall(10, 5, 3, 6, 11, eventtypes.RPC_TARGET, 5) {
 		t.Errorf("Meta corruption %v %v", modMeta, len(modMeta))
 	}
 
@@ -48,13 +48,13 @@ func TestCallNonBuffered(t *testing.T) {
 func TestResetCalls(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte("helloallgholleh") // hello allgh olleh
 	model.PutTransientDataIncoming(arenaImitation)
 
 	addMod := []gameentities.GameObject{}
 
-	model.Call(gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL, 5), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL, 3), addMod, 1, 0, 0)
 	model.ResetTempBuffers()
 
 	modMeta, modArena := model.GetCurrentCallBuffer()
@@ -68,7 +68,7 @@ func TestBufferedCall(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte("XhelloXallgh")    // hello allgh WITH HEADERS
 	expectedArenaOutput := []byte("helloallgh") // hello allgh
 	model.PutTransientDataIncoming(arenaImitation)
@@ -77,15 +77,15 @@ func TestBufferedCall(t *testing.T) {
 
 	addMod := []gameentities.GameObject{}
 
-	model.Call(gameentities.NewRpcCall(0, 6, 1, 4, 9, eventtypes.RPC_ALL_CACHED, 5), addMod, 1, 0, 0)
-	model.Call(gameentities.NewRpcCall(6, 6, 2, 5, 10, eventtypes.RPC_OTHERS_CACHED, 6), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 1, 4, 9, eventtypes.RPC_ALL_CACHED, 6), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(6, 6, 2, 5, 10, eventtypes.RPC_OTHERS_CACHED, 7), addMod, 1, 0, 0)
 	model.ResetTempBuffers()
 
 	meta, arena := model.GetCachedRpcs()
 
 	if len(meta) != 2 ||
-		meta[0] != gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL_CACHED, 5) ||
-		meta[1] != gameentities.NewRpcCall(5, 5, 2, 5, 10, eventtypes.RPC_OTHERS_CACHED, 6) {
+		meta[0] != gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL_CACHED, 6) ||
+		meta[1] != gameentities.NewRpcCall(5, 5, 2, 5, 10, eventtypes.RPC_OTHERS_CACHED, 7) {
 		t.Error("Meta corruption")
 	}
 
@@ -119,10 +119,10 @@ func TestRpcDto(t *testing.T) {
 func TestRpcInRemovedObjects(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte("Xhello")
 	model.PutTransientDataIncoming(arenaImitation)
-	model.Call(gameentities.NewRpcCall(0, 6, 1, 1, 0, eventtypes.RPC_ALL_CACHED, 0), nil, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 1, 1, 0, eventtypes.RPC_ALL_CACHED, 6), nil, 1, 0, 0)
 	model.ResetTempBuffers()
 	model.SanetizeBufferedCalls(1)
 	meta, _ := model.GetCachedRpcs()
@@ -135,12 +135,12 @@ func TestRpcInRemovedObjects(t *testing.T) {
 func TestRpcFromHost(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 1, gameentities.Vector3{}, gameentities.Vector3{}), 1, 0, 0)
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte("Xhello")
 	expectedOutputArena := "hello"
 	model.PutTransientDataIncoming(arenaImitation)
 
-	model.Call(gameentities.NewRpcCall(0, 6, 1, 1, 0, eventtypes.RPC_ALL, 0), nil, 4, 0, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 1, 1, 0, eventtypes.RPC_ALL, 3), nil, 4, 0, 0)
 
 	meta, _ := model.GetCurrentCallBuffer()
 
@@ -150,7 +150,7 @@ func TestRpcFromHost(t *testing.T) {
 
 	model.ResetTempBuffers()
 
-	model.Call(gameentities.NewRpcCall(0, 6, 1, 1, 0, eventtypes.RPC_ALL, 0), nil, 4, 4, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 1, 1, 0, eventtypes.RPC_ALL, 3), nil, 4, 4, 0)
 
 	meta, arena := model.GetCurrentCallBuffer()
 
@@ -162,12 +162,12 @@ func TestRpcFromHost(t *testing.T) {
 func TestRpcSanetizeCallBuffer(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
 	gom.AddGameObject(gameentities.NewGameObject(1, 1, 0, 5, gameentities.Vector3{}, gameentities.Vector3{}), 4, 0, 0)
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte{0x1, 0x0, 0x5, 0x2, 0x3, 0x4}
 	model.PutTransientDataIncoming(arenaImitation)
 
 	adden, _, _ := gom.GetModification()
-	model.Call(gameentities.NewRpcCall(0, 6, 0, 1, 0, eventtypes.RPC_ALL_CACHED, 0), adden, 4, 4, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 0, 1, 0, eventtypes.RPC_ALL_CACHED, 6), adden, 4, 4, 0)
 
 	succes := gom.TryRemoveGameObject(1, 4, 4, 1)
 
@@ -227,13 +227,13 @@ func TestRpcSanetizeCallBuffer(t *testing.T) {
 
 func TestCallRpcOnNonExistingObject(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 	arenaImitation := []byte("helloallgholleh") // hello allgh olleh
 	model.PutTransientDataIncoming(arenaImitation)
 
 	addMod := []gameentities.GameObject{}
 
-	model.Call(gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL, 5), addMod, 1, 0, 0)
+	model.Call(gameentities.NewRpcCall(0, 5, 1, 4, 9, eventtypes.RPC_ALL, 3), addMod, 1, 0, 0)
 
 	cb, _ := model.GetCurrentCallBuffer()
 
@@ -244,13 +244,13 @@ func TestCallRpcOnNonExistingObject(t *testing.T) {
 
 func TestUnsuccessfullFreshCall(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 
 	rpcIncomingArena := []byte{0x1, 0xFF, 0xFF, 0x3, 0x4, 0x5, 0x6}
 	delta := []gameentities.GameObject{gameentities.NewGameObject(10, 1, 1, 1, gameentities.Vector3{}, gameentities.Vector3{})}
 
 	model.PutTransientDataIncoming(rpcIncomingArena)
-	model.Call(gameentities.NewRpcCall(0, 7, 0, 1, 0, eventtypes.RPC_ALL, 0), delta, 2, 2, 0)
+	model.Call(gameentities.NewRpcCall(0, 7, 0, 1, 0, eventtypes.RPC_ALL, 3), delta, 2, 2, 0)
 
 	calls, _ := model.GetCurrentCallBuffer()
 
@@ -261,7 +261,7 @@ func TestUnsuccessfullFreshCall(t *testing.T) {
 
 func TestLogicRaceStateBetweenCreationAndHostPreveligies(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 
 	gom.AddGameObject(gameentities.NewGameObject(0, 0, 0, 0xFFFF, gameentities.Vector3{}, gameentities.Vector3{}), 124, 0, 0)
 	addMod, _, _ := gom.GetModification()
@@ -269,7 +269,7 @@ func TestLogicRaceStateBetweenCreationAndHostPreveligies(t *testing.T) {
 	rpcIncomingArena := []byte{0x1, 0xFF, 0xFF, 0x3, 0x4, 0x5, 0x6}
 
 	model.PutTransientDataIncoming(rpcIncomingArena)
-	model.Call(gameentities.NewRpcCall(0, 7, 3, 1, 0, eventtypes.RPC_HOST_COMMAND, 0), addMod, 1, 7, 0)
+	model.Call(gameentities.NewRpcCall(0, 7, 3, 1, 0, eventtypes.RPC_HOST_COMMAND, 9), addMod, 1, 7, 0)
 
 	callBuff, _ := model.GetCurrentCallBuffer()
 
@@ -280,7 +280,7 @@ func TestLogicRaceStateBetweenCreationAndHostPreveligies(t *testing.T) {
 
 func TestCreationIdCollisionBetweenDifferentClientsInSameTick(t *testing.T) {
 	gom := roommodels.NewGameObjectsModel(1, 1, true, ConstructWorkingAccessorWithMockData())
-	model := roommodels.NewRpcsModel(gom)
+	model := roommodels.NewRpcsModel(gom, ConstructWorkingAccessorWithMockData())
 
 	const sharedCreationId uint16 = 42
 	const firstClientId uint32 = 10
@@ -299,7 +299,7 @@ func TestCreationIdCollisionBetweenDifferentClientsInSameTick(t *testing.T) {
 
 	rpcIncomingArena := []byte{0x1, 0x00, 0x2A, 0xAA, 0xBB, 0xCC}
 	model.PutTransientDataIncoming(rpcIncomingArena)
-	model.Call(gameentities.NewRpcCall(0, 6, 0, 1, 0, eventtypes.RPC_ALL, 0), addMod, secondClientId, hostId, 0)
+	model.Call(gameentities.NewRpcCall(0, 6, 0, 1, 0, eventtypes.RPC_ALL, 3), addMod, secondClientId, hostId, 0)
 
 	callBuff, arena := model.GetCurrentCallBuffer()
 	if len(callBuff) != 1 {

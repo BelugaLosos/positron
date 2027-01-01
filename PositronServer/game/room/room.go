@@ -83,7 +83,7 @@ func NewRoom(name string, maxSlots int32, ttl time.Duration, scene uint32, tickr
 		ExternalData:       externalData,
 		gameObjectsModel:   gameObjectsModel,
 		netValuesModel:     roommodels.NewNetValuesModel(gameObjectsModel, authorityAcessor),
-		rpcsModel:          roommodels.NewRpcsModel(gameObjectsModel),
+		rpcsModel:          roommodels.NewRpcsModel(gameObjectsModel, authorityAcessor),
 		clock:              NewRoomClock(tickrate),
 		gameTickPointer:    &datatransferobjects.GameTickPacket{},
 		gameUnrTickPointer: &datatransferobjects.GameUnreliableTickPacket{},
